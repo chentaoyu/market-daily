@@ -233,6 +233,7 @@ function chart(container, rows, names) {
   }
 
   const rail=$('directory'), scroll=$('scroll'), mobile=matchMedia('(max-width:875px)');
+  rail.append(list.querySelector('footer'));
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const pages=document.createElement('div');
   pages.id='pages';
