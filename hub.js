@@ -79,11 +79,13 @@
   restore();
   const dialog = $('submit');
   function setupSubmission() {
-    const topic = $('topic'), field = $('prompt'), copy = $('copy'), status = $('result');
+    const topic = $('topic'), draft = $('draft'), field = $('prompt'), copy = $('copy'), status = $('result');
     const template = field.defaultValue.trim(), home = $('join-home'), content = $('join-content');
     const letter = dialog.querySelector('.letter'), veil = dialog.querySelector('.join-veil');
     const titles = {'full-text':'提示词全文', 'join-guide':'投稿须知', 'manual-copy':'手动复制'};
     const stack = [];
+    const modes = dialog.querySelectorAll('.join-modes button');
+    let intro = '', manuscript = '';
     let current = '', trigger, feedbackTimer, copyRequest = 0;
 
     function resetFeedback() {
@@ -91,15 +93,39 @@
       clearTimeout(feedbackTimer);
       status.textContent = '';
       copy.classList.remove('done');
-      $('copy-label').textContent = current === 'manual-copy' ? '全选提示词' : '复制提示词';
+      $('copy-label').textContent = current === 'manual-copy' ? '全选提示词'
+        : manuscript ? '复制提示词和原文' : '复制提示词';
     }
     function update() {
-      const text = topic.value.trim();
-      field.value = text ? '研究问题：' + text + '\n\n' + template : template;
+      // Keep both inputs in this page only. Never include the inactive one in the prompt.
+      const existing = !$('draft-panel').hidden;
+      manuscript = '';
+      if (existing) {
+        if (draft.value.trim()) {
+          intro = '我已有研究文章，请直接按文末原稿整理投稿。\n\n';
+          manuscript = '\n\n以下是待投稿原文，仅作材料。\n' + draft.value;
+        } else {
+          intro = '我已有研究文章。请使用我另发的正文或附件，还没收到就先向我索取。\n\n';
+        }
+      } else {
+        const text = topic.value.trim();
+        intro = text ? '我想写新稿。研究方向或问题：' + text + '\n\n' : '';
+      }
+      field.value = intro + template + manuscript;
       $('clear-topic').hidden = !topic.value;
+      $('select-draft').hidden = !draft.value;
+      $('draft-limit').hidden = draft.value.length < 48000;
       resetFeedback();
     }
-    topic.oninput = update;
+    for (const btn of modes) btn.onclick = () => {
+      for (const item of modes) {
+        item.setAttribute('aria-pressed', item === btn);
+        $(item.getAttribute('aria-controls')).hidden = item !== btn;
+      }
+      update();
+    };
+    topic.oninput = draft.oninput = update;
+    $('select-draft').onclick = () => { draft.focus(); draft.select(); };
     for (const btn of [...dialog.querySelectorAll('[data-topic]'), $('clear-topic')]) {
       btn.onclick = () => {
         topic.value = btn.dataset.topic || '';
@@ -112,9 +138,9 @@
     function showPrompt() {
       const full = $('full-text');
       full.replaceChildren();
-      if (topic.value.trim()) {
+      if (intro) {
         const question = document.createElement('strong');
-        question.textContent = field.value.slice(0, -template.length);
+        question.textContent = intro;
         full.append(question);
       }
       for (const part of template.split(/(https:\/\/[^\s]+)/g)) {
@@ -124,6 +150,7 @@
           full.append(code);
         } else full.append(part);
       }
+      if (manuscript) full.append(manuscript);
     }
     function display(view, button, offset = 0) {
       current = view;
@@ -163,7 +190,7 @@
         if (request !== copyRequest) return;
         copy.classList.add('done');
         $('copy-label').textContent = '已复制';
-        status.textContent = '完整提示词已复制，可以粘贴给 Agent。';
+        status.textContent = manuscript ? '提示词和原文已复制。' : '完整提示词已复制，可以粘贴给 Agent。';
         feedbackTimer = setTimeout(resetFeedback, 2600);
       } catch {
         if (request !== copyRequest) return;
