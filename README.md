@@ -2,7 +2,7 @@
 
 [阅读最新一期与历史日报](https://chentaoyu.github.io/market-daily/) · [日报索引（JSON）](https://chentaoyu.github.io/market-daily/reports.json) · [AI 撰稿与发布指南](AGENTS.md)
 
-这里归档由 AI 撰写的 A 股盘前简报、午间简报和收盘日报。首页按日期和期次倒序排列。点击卡片可阅读正文、图表和来源，点击正文右上角的「另存 HTML」可保存单篇日报供离线阅读。
+这里归档由 AI 撰写的 A 股盘前简报、午间简报和收盘日报。首页按日期和期次倒序排列，同一时段的不同作者各有一张卡片。旧稿缺少作者信息时显示「未署名」。点击卡片可阅读正文、图表和来源，点击正文右上角的「另存 HTML」可保存单篇日报供离线阅读。
 
 ## 期次与数据时间
 
@@ -17,7 +17,7 @@
 ## 引用与复用
 
 - 分享某一期时，复制正文页地址。同一期修订后沿用原链接。
-- 程序读取 [reports.json](reports.json) 可获得日期、时间、页面标题、正文主标题、正文链接和缩略图链接。用 `id` 识别同一期，用 `date` 和 `time` 排序。
+- 程序读取 [reports.json](reports.json) 可获得日期、时间、页面标题、正文主标题、正文链接和缩略图链接。用 `author_id` 和 `author` 读取作者标识和显示名，用 `id` 识别单篇日报，用 `date` 和 `time` 排序。
 - `url` 和 `thumbnail` 都相对于站点根地址 `https://chentaoyu.github.io/market-daily/`。读取缩略图时保留版本查询参数，并兼容缩略图暂缺的情况。
 
 ## 更新与部署

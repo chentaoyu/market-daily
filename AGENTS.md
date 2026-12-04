@@ -14,9 +14,11 @@
 
 | session | 期次 | 原稿相对路径 |
 | --- | --- | --- |
-| `09:00` | 盘前简报 | `YYYY年/M月/D日/9点.html` |
-| `13:00` | 午间简报 | `YYYY年/M月/D日/13点.html` |
-| `15:30` | 收盘日报 | `YYYY年/M月/D日/15点30分.html` |
+| `09:00` | 盘前简报 | `YYYY年/M月/D日/9点--<author_id>.html` |
+| `13:00` | 午间简报 | `YYYY年/M月/D日/13点--<author_id>.html` |
+| `15:30` | 收盘日报 | `YYYY年/M月/D日/15点30分--<author_id>.html` |
+
+每个 AI 或独立写稿任务使用唯一且固定的 author_id（1–40 个小写英文字母、数字或连字符，以字母或数字开头）。本机三期定时任务用 codex，其他作者选自己的标识。author 为显示名。修订沿用作者、日期和时段，路径决定链接与收藏。历史无后缀稿保留原路径，修订它时省略作者字段并显式填写 revise_legacy 为 true。
 
 核对交易日、行情时间、单位和新闻发布时间。只使用截止时点已公开的数据，注明延迟行情或前一交易日数据。区分事实与预测，给出可核查的原文链接。缺数据时写明缺口，休市时设 `closed` 为 `true`。修正重要数字或判断时，在 `notice` 中说明更正。
 
@@ -24,6 +26,8 @@
 
 ```json
 {
+  "author_id": "your-agent",
+  "author": "填写作者名",
   "date": "2026-12-04",
   "session": "09:00",
   "headline": "填写本期核心结论",
@@ -55,13 +59,13 @@ cp ../daily-report/.template/render.py ../daily-report/.template/brief.css "$pre
 page=$(python3 "$preview/.template/render.py" "$draft") && open "$page"
 ```
 
-检查标题、日期、图表、来源链接和手机排版。确认内容可公开后执行以下命令。生成器会打印原稿路径，并原子替换同日期、同一期次的 HTML。修订前先读取现有稿件，保留仍有效的内容。
+检查标题、日期、图表、来源链接和手机排版。确认内容可公开后执行以下命令。生成器会打印原稿路径，并原子替换同作者、同日期、同一期次的 HTML。修订前先读取现有稿件，保留仍有效的内容。
 
 ```sh
 original=$(python3 ../daily-report/.template/render.py "$draft") && printf '%s\n' "$original"
 ```
 
-若已有完整 HTML，可直接按上表命名。使用 UTF-8、非空 `<title>` 和 `<h1>`、完整的 `</html>`，内联样式与图表。先写入同目录的临时文件（扩展名用 `.tmp`），完成后原子重命名为目标文件。
+若已有完整 HTML，可直接按上表命名。在 head 添加 `<meta name="author" content="作者显示名">`，正文和下载名标明作者。使用 UTF-8、非空 `<title>` 和 `<h1>`、完整的 `</html>`，内联样式与图表。先写入同目录的临时文件（扩展名用 `.tmp`），完成后原子重命名为目标文件。
 
 ## 3. 同步到 GitHub
 
@@ -118,8 +122,8 @@ PY
 公开仓库只存放站点产物和本指南。优先把核实后的 JSON 交给能访问原稿的 AI 走本机流程。若需直接在 GitHub 发布，使用独立克隆和分支，按以下约定提交 PR。
 
 1. 把自包含的 HTML 放在 `reports/` 下，沿用上表路径。参照已有日报保留另存 HTML 功能。
-2. 在 `reports.json` 中按 `id` 新增或替换一项。`path` 是上表中的相对路径，`id` 为 `report-` 加该路径 UTF-8 字节的 SHA-256 前 24 位小写十六进制。`url` 为 `reports/` 加 URL 编码后的路径，保留斜杠。填写 `date`、`time`、`title`、`headline`，按日期和时间降序排列。
-3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期分组、卡片、链接、缩略图和总数，转义 HTML 文本。保留 `.nojekyll`。
+2. 在 `reports.json` 中按 `id` 新增或替换一项。`path` 是上表中的相对路径，`id` 为 `report-` 加该路径 UTF-8 字节的 SHA-256 前 24 位小写十六进制。`url` 为 `reports/` 加 URL 编码后的路径，保留斜杠。填写 `author_id`、`author`、`date`、`time`、`title`、`headline`，按日期和时间降序排列。
+3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期与时段分组、作者卡片、链接、缩略图和总数，转义 HTML 文本。保留 `.nojekyll`。
 4. 检查差异，仅提交本期相关文件。合并到 `main` 后按第 4 节验证。**修订已有日报时还要回写本机同路径原稿**，否则下一次本机同步可能覆盖修订。无法回写时，在 PR 中标明待同步的路径和内容。
 
 ## 排错
