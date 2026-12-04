@@ -138,3 +138,8 @@ button:disabled{opacity:.5;cursor:default}
   #directory{overflow:auto}
   #directory #scroll{flex:none;overflow:visible}
 }
+.reader-bar button{white-space:nowrap}
+.reader-bar .directory-toggle{padding-right:0}
+@media(min-width:876px){
+  .reader-bar button:not(.directory-toggle){padding-right:0}
+}

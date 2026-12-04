@@ -260,16 +260,11 @@ function chart(container, rows, names) {
     chart($('chart'),series.slice(1),series[0].slice(1));
   }
   function enhance(doc,card){
+    doc.getElementById('save')?.remove();
     if(!doc.querySelector('.intro .stamp')||card.dataset.author.startsWith('gh-'))return;
     const style=doc.createElement('style');
     style.textContent=':root{--paper:#faf5ea;--blue:#983c24}header,.intro,.metrics,.metrics>div,.card{border:0!important;box-shadow:none!important}.intro h1{font-family:"Songti SC",serif;text-wrap:balance}.intro p{line-height:1.85}.metrics strong{font-variant-numeric:tabular-nums}';
     doc.head.append(style);
-    const save=doc.querySelector('#save');
-    if(save){
-      const original=save.cloneNode(true);
-      original.href=card.href;
-      save.replaceWith(original);
-    }
     for(const figure of doc.querySelectorAll('.trend')){
       if(figure.querySelector('.cardhead small')?.textContent!=='%')continue;
       const rows=[...figure.querySelectorAll('.raw tr')].map(tr=>[...tr.cells].map(c=>c.textContent));
@@ -327,10 +322,20 @@ function chart(container, rows, names) {
   toggle.onclick=readerToggle.onclick=()=>drawer(true);
   $('shade').onclick=$('shut').onclick=closeDrawer;
   mobile.onchange=()=>drawer(false);
+  function alignReader(){
+    if(!frame)return;
+    const content=frame.contentDocument?.querySelector('main > header, article > header')
+      || frame.contentDocument?.querySelector('h1');
+    const edges=content?.getBoundingClientRect();
+    const bar=reader.querySelector('.reader-bar');
+    bar.style.paddingLeft=edges?.width ? Math.max(0,edges.left)+'px' : '';
+    bar.style.paddingRight=edges?.width ? Math.max(0,frame.getBoundingClientRect().width-edges.right)+'px' : '';
+  }
   function resize(){
     $('viewport').style.setProperty('--cut',Math.max(0,document.documentElement.clientWidth-rail.getBoundingClientRect().left+8)+'px');
   }
   addEventListener('resize',resize);
+  new ResizeObserver(alignReader).observe(pages);
   resize();
   function mark(){
     for(const card of feed){
@@ -466,6 +471,7 @@ function chart(container, rows, names) {
     const first=!shown;
     if(frame)frame.inert=true;
     frame=incoming;
+    alignReader();
     shown=id;
     drawer(false);
     mark();
