@@ -77,27 +77,163 @@
   $('reset').onclick = () => { day = mode = author.value = query.value = ''; filter(true); };
   addEventListener('popstate',restore);
   restore();
-  const dialog = $('submit'), field = $('prompt'), template = field.value;
-  function update() {
-    field.value = template.replace('市场日报或研究文章',$('task').value);
-    $('result').textContent = '';
-  }
-  $('task').onchange = update;
-  function open() {
-    $('task').selectedIndex = mode === 'article' ? 1 : 0;
-    update(); dialog.showModal();
-  }
-  document.querySelectorAll('.join').forEach(b => b.onclick = open);
-  if (location.hash === '#join') open();
-  dialog.onclose = () => { if(location.hash === '#join') history.replaceState(history.state,'',location.pathname+location.search); };
-  $('copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(field.value);
-      $('result').textContent = '已复制，可以粘贴给 Agent。';
-    } catch {
-      field.focus(); field.select(); $('result').textContent = '提示词已选中，请手动复制。';
+  const dialog = $('submit');
+  function setupSubmission() {
+    const topic = $('topic'), field = $('prompt'), copy = $('copy'), status = $('result');
+    const template = field.defaultValue.trim(), home = $('join-home'), content = $('join-content');
+    const letter = dialog.querySelector('.letter'), veil = dialog.querySelector('.join-veil');
+    const titles = {'full-text':'提示词全文', 'join-guide':'投稿须知', 'manual-copy':'手动复制'};
+    const stack = [];
+    let current = '', trigger, feedbackTimer, copyRequest = 0;
+
+    function resetFeedback() {
+      ++copyRequest;
+      clearTimeout(feedbackTimer);
+      status.textContent = '';
+      copy.classList.remove('done');
+      $('copy-label').textContent = current === 'manual-copy' ? '全选提示词' : '复制提示词';
     }
-  };
+    function update() {
+      const text = topic.value.trim();
+      field.value = text ? '研究问题：' + text + '\n\n' + template : template;
+      $('clear-topic').hidden = !topic.value;
+      resetFeedback();
+    }
+    topic.oninput = update;
+    for (const btn of [...dialog.querySelectorAll('[data-topic]'), $('clear-topic')]) {
+      btn.onclick = () => {
+        topic.value = btn.dataset.topic || '';
+        update();
+        topic.focus();
+      };
+    }
+
+    // Preserve the exact text as copied. Treat the topic and protocol as plain text.
+    function showPrompt() {
+      const full = $('full-text');
+      full.replaceChildren();
+      if (topic.value.trim()) {
+        const question = document.createElement('strong');
+        question.textContent = field.value.slice(0, -template.length);
+        full.append(question);
+      }
+      for (const part of template.split(/(https:\/\/[^\s]+)/g)) {
+        if (part.startsWith('https://')) {
+          const code = document.createElement('code');
+          code.textContent = part;
+          full.append(code);
+        } else full.append(part);
+      }
+    }
+    function display(view, button, offset = 0) {
+      current = view;
+      update();
+      home.hidden = Boolean(view);
+      $('join-rules').hidden = Boolean(view);
+      $('join-detail').hidden = !view;
+      for (const id of Object.keys(titles)) $(id).hidden = view !== id;
+      if (view === 'full-text') showPrompt();
+      else $('full-text').replaceChildren();
+      const heading = view ? $('detail-title') : $('join-title');
+      if (view) heading.textContent = titles[view];
+      dialog.setAttribute('aria-labelledby', heading.id);
+      if (dialog.open) (button || heading).focus({preventScroll:true});
+      (view ? content : home).scrollTop = offset;
+    }
+    function detail(view, button) {
+      stack.push([current, button, (current ? content : home).scrollTop]);
+      display(view);
+    }
+    $('join-full').onclick = () => detail('full-text', $('join-full'));
+    $('join-rules').onclick = () => detail('join-guide', $('join-rules'));
+    $('join-back').onclick = () => display(...stack.pop());
+
+    function selectPrompt() {
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      field.scrollTop = 0;
+    }
+    copy.onclick = async () => {
+      if (current === 'manual-copy') return selectPrompt();
+      update();
+      const request = copyRequest;
+      try {
+        await navigator.clipboard.writeText(field.value);
+        if (request !== copyRequest) return;
+        copy.classList.add('done');
+        $('copy-label').textContent = '已复制';
+        status.textContent = '完整提示词已复制，可以粘贴给 Agent。';
+        feedbackTimer = setTimeout(resetFeedback, 2600);
+      } catch {
+        if (request !== copyRequest) return;
+        detail('manual-copy', copy);
+        selectPrompt();
+        status.textContent = '已选中全文，请手动复制。';
+      }
+    };
+
+    // Keep the current position when Escape interrupts entry or #join reopens.
+    let closing = false, animations = [];
+    function stop() {
+      for (const animation of animations) animation.cancel();
+      animations = [];
+    }
+    function finish() {
+      stop();
+      if (!closing) return;
+      closing = false;
+      dialog.close();
+      if (location.hash === '#join') history.replaceState(history.state,'',location.pathname+location.search);
+      const target = trigger?.getClientRects().length && !trigger.closest('[inert]') ? trigger :
+        document.querySelector('#directory.open #shut, header:not([inert]) .join');
+      target?.focus({preventScroll:true});
+    }
+    function transition(out) {
+      closing = out;
+      if (reduced.matches) return finish();
+      const from = {opacity:0, transform:'translateY(22px) scale(.984)'};
+      const to = {opacity:1, transform:'none'};
+      const style = getComputedStyle(letter);
+      const start = animations.length ? {opacity:style.opacity,transform:style.transform} : out ? to : from;
+      const shade = animations.length ? getComputedStyle(veil).opacity : out ? 1 : 0;
+      stop();
+      const options = {duration:out?185:260, easing:out?'ease-in':'cubic-bezier(.19,.79,.28,1)', fill:'both'};
+      animations = [letter.animate([start, out?from:to], options),
+                    veil.animate([{opacity:shade}, {opacity:out?0:1}], options)];
+      animations[0].onfinish = event => { if (event.target === animations[0]) finish(); };
+    }
+    reduced.addEventListener('change', () => { if (reduced.matches) finish(); });
+
+    function open(button) {
+      if (dialog.open && !closing) return;
+      if (!dialog.open) {
+        trigger = button;
+        stack.length = 0;
+        display('');
+        const root = document.documentElement;
+        root.style.setProperty('--submit-gutter', (innerWidth-root.offsetWidth)+'px');
+        dialog.showModal();
+        home.scrollTop = 0;
+      }
+      transition(false);
+    }
+    function close() {
+      if (closing || !dialog.open) return;
+      resetFeedback();
+      transition(true);
+    }
+    $('join-close').onclick = close;
+    dialog.oncancel = e => { e.preventDefault(); close(); };
+    veil.onclick = close;
+    document.querySelectorAll('.join').forEach(button => button.onclick = () => open(button));
+    addEventListener('hashchange', e => {
+      if (location.hash === '#join') open();
+      else if (new URL(e.oldURL).hash === '#join') close();
+    });
+    if (location.hash === '#join') open();
+  }
+
 
 function chart(container, rows, names) {
  let colors=['#76d3ff','#ffb379','#83d7b6','#dbb0fa']
@@ -523,4 +659,5 @@ function chart(container, rows, names) {
   window.addEventListener('popstate',showRoute);
   showRoute();
   if(!active && mobile.matches && (author.value||mode||day||query.value))drawer(true);
+  setupSubmission();
 })();

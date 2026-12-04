@@ -4,14 +4,8 @@ button,input,select,textarea{font:inherit;color:inherit;background:transparent;b
 button,select{cursor:pointer}
 button:hover,a:hover strong,.feature:hover h2,#timeline-link,em,small{color:var(--red)}
 em,small{font-style:normal;font-weight:bold}
-.join,#copy{font:bold 19px var(--serif);color:var(--red);border-color:currentColor;padding:10px 22px}
-.join:hover,#copy{background:var(--red);color:white}
-dialog{width:min(590px,94vw);border:1px solid var(--line);border-top:5px solid var(--red);background:var(--canvas);color:inherit;padding:clamp(18px,4vw,36px);line-height:1.65}
-dialog::backdrop{background:#211c17a8}
-dialog form{float:right} dialog form button{font:24px Georgia;border:0}
-dialog h2{margin:10px 0;font-size:28px} dialog a,#result{color:var(--red)}
-dialog textarea{width:100%;display:block;margin:16px 0;height:clamp(130px,28vh,250px);background:#fffdf7;font:15px/1.75 system-ui;resize:vertical}
-dialog p:last-of-type{font-size:14px;color:var(--muted)}
+.join{font:bold 19px var(--serif);color:var(--red);border-color:currentColor;padding:10px 22px}
+.join:hover{background:var(--red);color:white}
 html{scrollbar-gutter:stable;overflow-anchor:none}
 html.locked{overflow-y:hidden}
 main{width:min(95%,1500px);max-width:none;padding:0 0 28px;line-height:1.6}
@@ -142,4 +136,126 @@ button:disabled{opacity:.5;cursor:default}
 .reader-bar .directory-toggle{padding-right:0}
 @media(min-width:876px){
   .reader-bar button:not(.directory-toggle){padding-right:0}
+}
+
+/* Research submissions. Keep the public notice and copy action outside the scroll area. */
+html:has(#submit[open]){overflow:hidden;scrollbar-gutter:auto;padding-right:var(--submit-gutter,0px)}
+#submit{
+  --paper:#fffdf6;--hair:#e3ded3;--pad:36px;
+  inset:0;position:fixed;width:100%;height:100%;max-width:none;max-height:none;margin:0;
+  padding:18px;overflow:hidden;border:none;background:transparent;color:#29231f;
+  font:15px/1.6 system-ui,"PingFang SC",sans-serif;
+}
+#submit[open]{display:flex;align-items:center;justify-content:center}
+#submit::backdrop{background:transparent}
+.join-veil{position:absolute;inset:0;background:rgb(38 31 24 / 42%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#submit .letter{
+  position:relative;display:flex;flex-direction:column;
+  width:min(556px,100%);max-height:100%;padding-block:8px;
+  background:var(--paper);border-radius:10px;
+  box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--hair),0 24px 84px #271d164d;
+}
+#submit button{border:0;padding:0;font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+#submit :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#submit h2:focus{outline:none}
+#submit svg{flex:none}
+#join-close,#join-back{width:44px;border-radius:50%;color:var(--muted)}
+#join-close{position:absolute;z-index:2;right:11px;top:11px;background:var(--paper)}
+#join-close:hover,#join-back:hover{background:#f4eee3;color:var(--text)}
+.join-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#join-home{padding:24px var(--pad) 0}
+.letter-head{position:relative;min-height:85px}
+.join-label{color:var(--red);font-size:13px;font-weight:650;letter-spacing:.06em}
+.join-label span{padding:0 .36em;color:#c4b6a5}
+#join-title{font:800 32px/1.24 var(--serif);margin:8px 0 0;letter-spacing:.015em}
+#submit p{margin:0;line-height:1.76;overflow-wrap:anywhere}
+#submit .join-guide{color:var(--muted);text-wrap:balance}
+.postage{position:absolute;right:24px;top:-4px;pointer-events:none}
+.postage-stamp{
+  display:grid;width:79px;padding:6px;grid-template-rows:55px 14px;
+  background:#f3dfbd;transform:rotate(7deg);
+  mask:radial-gradient(2.5px,transparent 94%,#000) -4px 0/8px 8px repeat-y,
+       radial-gradient(2.5px,transparent 94%,#000) calc(100% + 4px) 0/8px 8px repeat-y,
+       radial-gradient(2.5px,transparent 94%,#000) 0 -4px/8px 8px repeat-x,
+       radial-gradient(2.5px,transparent 94%,#000) 0 calc(100% + 4px)/8px 8px repeat-x,
+       linear-gradient(#000,#000) center/calc(100% - 8px) calc(100% - 8px) no-repeat;
+}
+.postage-stamp img{width:67px;height:55px;object-fit:cover}
+.postage-stamp span{background:#97311d;color:white;text-align:center;font:600 9px/14px var(--serif);letter-spacing:.3em}
+.postage svg{position:absolute;width:90px;bottom:-2px;left:-61px;color:#665346;opacity:.75;font:600 12px var(--serif)}
+.topic-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;margin-top:12px}
+.topic-row label{margin-right:auto;font-weight:650}
+.topic-row span{color:var(--muted);font-weight:400;font-size:13px}
+#submit [data-topic],#submit #clear-topic{font-size:13px;color:var(--red)}
+#submit [data-topic]::before{content:'+';margin-right:4px}
+#submit :is(.join-link,[data-topic],#clear-topic):hover{text-decoration:underline;text-underline-offset:4px}
+.topic-field{position:relative}
+#submit textarea{
+  display:block;width:100%;resize:none;background:#faf6ef;border-color:#cec4b5;
+  font:16px/1.5 system-ui,sans-serif;border-radius:6px;padding:10px 12px;
+}
+#topic{height:70px}
+#topic:not(:placeholder-shown){padding-right:60px}
+#topic::placeholder{color:#746c60}
+#clear-topic{position:absolute;top:1px;right:4px;width:46px}
+#submit .excerpt{position:relative;margin-top:19px;padding:14px 0 3px 30px;border-block:1px dashed #d5cabb}
+#submit .excerpt::before{content:'“';font:50px/1 Georgia;color:var(--red);position:absolute;left:0;top:11px}
+#submit .excerpt p{font:600 18px/1.73 var(--serif);text-wrap:balance}
+#submit .join-link{display:inline-flex;min-height:44px;align-items:center;gap:3px;color:var(--red);font:600 14px system-ui}
+.join-link svg{width:15px}
+.join-foot{flex:none;padding:16px var(--pad) 22px}
+#join-public{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-bottom:10px}
+#join-public svg{width:16px;height:16px}
+.join-actions{display:flex;align-items:center;gap:22px}
+#submit #copy{flex:1;gap:9px;min-height:50px;border-radius:5px;background:var(--red);color:white;font-size:16px;font-weight:660}
+#copy:hover{filter:brightness(.9)}
+#copy:active{transform:translateY(1px)}
+#copy .icon-ready,#copy.done .icon-done{display:flex}
+#copy.done .icon-ready,#copy .icon-done{display:none}
+#submit #copy.done{background:#287252}
+#result{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#join-detail{display:flex;flex-direction:column;min-height:0;height:450px}
+.detail-head{display:flex;align-items:center;gap:8px;flex:none;padding:4px 60px 10px 12px}
+#detail-title{font:760 23px var(--serif);margin:0}
+#join-content{flex:1;padding:20px var(--pad);border-block:1px solid var(--hair)}
+#join-content:focus-visible{outline-offset:-6px}
+#full-text{white-space:pre-wrap;line-height:1.85;overflow-wrap:anywhere;user-select:text}
+#full-text strong{color:var(--red)}
+#full-text code{display:inline-block;max-width:100%;font-size:13px;line-height:1.65;color:var(--muted);background:#f4efe5;padding:8px 12px;border-radius:5px}
+#submit h3{font-size:16px;margin:0 0 5px}
+#submit p+h3{margin-top:16px}
+#submit #prompt{margin-top:14px;height:min(240px,33vh)}
+@media(max-width:590px){
+  #submit{--pad:22px;padding:12px}
+  #join-home{padding-top:19px}
+  #join-title{font-size:25px}
+  #join-close{right:7px;top:8px}
+  .join-label{font-size:12px;letter-spacing:0}
+  .letter-head{min-height:71px}
+  .postage{right:26px;top:2px;transform:scale(.7);transform-origin:top right}
+  .postage svg{left:-38px}
+  .topic-row{column-gap:11px;margin-top:7px}
+  .topic-row label{font-size:14px}
+  #submit .excerpt{margin-top:14px;padding:11px 0 1px 24px}
+  #submit .excerpt p{font-size:16px}
+  #submit .excerpt::before{top:8px;font-size:42px}
+  .join-foot{padding:13px var(--pad) 15px}
+  .join-actions{gap:14px}
+  #submit #copy{min-height:48px;font-size:15px}
+}
+@media(max-width:365px){
+  #submit{--pad:17px;padding:7px}
+  #join-title{font-size:22px}
+  .postage{right:24px;top:8px;transform:scale(.55)}
+  .topic-row{column-gap:6px}
+  #submit [data-topic]{font-size:12px}
+}
+@media(max-height:500px){
+  #submit{padding:5px}
+  .join-foot{padding-block:6px}
+  #join-public{margin-bottom:4px}
+  #submit #copy{min-height:44px}
+}
+@media(prefers-reduced-transparency:reduce){
+  .join-veil{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
