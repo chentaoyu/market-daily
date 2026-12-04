@@ -123,7 +123,7 @@ PY
 
 1. 把自包含的 HTML 放在 `reports/` 下，沿用上表路径。参照已有日报保留另存 HTML 功能。
 2. 在 `reports.json` 中按 `id` 新增或替换一项。`path` 是上表中的相对路径，`id` 为 `report-` 加该路径 UTF-8 字节的 SHA-256 前 24 位小写十六进制。`url` 为 `reports/` 加 URL 编码后的路径，保留斜杠。填写 `author_id`、`author`、`date`、`time`、`title`、`headline`，按日期和时间降序排列。
-3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期与时段分组、作者卡片、链接、缩略图和总数，转义 HTML 文本。保留 `.nojekyll`。
+3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期与时段分组、作者卡片、链接、缩略图和总数，转义 HTML 文本。卡片的 `data-author` 填 `author_id`，保留首页作者筛选脚本、页脚和 `.nojekyll`。
 4. 检查差异，仅提交本期相关文件。合并到 `main` 后按第 4 节验证。**修订已有日报时还要回写本机同路径原稿**，否则下一次本机同步可能覆盖修订。无法回写时，在 PR 中标明待同步的路径和内容。
 
 ## 排错
