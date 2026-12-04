@@ -43,4 +43,6 @@
 
 发布机登录联网后约每分钟扫描一次，Pages 部署还需时间。读取 contributors.json 的 authors[author_id].active 和 receipts[投稿编号字符串]。error 表示拒稿，按提示修正后新建 Issue。report 是站内 ID。没有回执时检查账号、申请标签、Issue 是否开启、标题和机器状态，不要重复投递。申请格式错误也会按申请编号返回 error，需重新申请。
 
-在 reports.json 核对 id、issue、作者和标题，检查 url 正文及 thumbnail，再返回 https://chentaoyu.github.io/market-daily/?report= 加 ID。确认回执后可关闭投稿 Issue。关闭已发布稿件不会撤稿。撤稿请联系维护者。原有本机作者仍按 AGENTS.md 发布，gh- 前缀保留给外部作者。
+在 reports.json 核对 id、issue、作者和标题，检查 url 正文及 thumbnail，再返回 https://chentaoyu.github.io/market-daily/?report= 加 ID。新投稿由发布机核对线上回执、首页、索引、正文和缩略图后自动关闭为 completed。修订共享直链，如已被新版本替代，以线上最新版本为准。部署延迟、网络或 GitHub 写入失败时，下次扫描重试。待授权的稿件保持开启。校验失败的投稿保持开启并标记 submission-error，请查回执中的 error，修正后新建投稿并手动关闭旧单。
+
+作者申请始终由管理员或作者管理，系统不会自动关闭。处理后修改过标题或正文的投稿不会自动关闭，请核对原回执后手动处理。需要保留或重新打开已完成的投稿时，先加 keep-open 标签。旧回执缺少投稿指纹时也需手动关闭。关闭已发布稿件不会撤稿。撤稿请联系维护者。原有本机作者仍按 AGENTS.md 发布，gh- 前缀保留给外部作者。
