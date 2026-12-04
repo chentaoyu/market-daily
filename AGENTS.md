@@ -6,7 +6,7 @@
 
 - 能看到 `publish_reports.py`，且同级项目有 `../daily-report/.template/render.py`，按下方本机流程操作。所有本机命令在 `zeta-hub/` 根目录执行。
 - 只有 `index.html`、`reports.json`、`reports/` 和 `thumbnails/`，说明你在发布仓库。先找本机源项目。只有 GitHub 访问权时，见「仅有发布仓库」。
-- 本机原稿在 `../daily-report/`。本机的 `reports/` 是副本，`.runtime/market-daily/` 是发布脚本专用的 Git 工作区。写日报时只更新原稿。不要上传整个工作台、草稿、账号信息、私人持仓或带凭据的来源链接。
+- 本机原稿在 `../daily-report/`。本机的 `reports/` 是副本，`../market-daily/` 是发布脚本专用的 Git 工作区。写日报时只更新原稿。不要上传整个工作台、草稿、账号信息、私人持仓或带凭据的来源链接。
 
 ## 1. 写稿并核对时点
 
@@ -73,7 +73,7 @@ Mac 上的登录任务 `local.zeta.market-daily` 每 60 秒检查一次原稿。
 
 ```sh
 python3 -B publish_reports.py
-git -C .runtime/market-daily log -1 --oneline
+git -C ../market-daily log -1 --oneline
 ```
 
 脚本生成缩略图，合并历史索引，重建公开首页并推送 `main`。内容相同会跳过重复提交。删除本机原稿会保留线上历史。无需执行 `build.py --package` 或修改个人主页仓库。自动同步需要 Mac 已登录、联网且 GitHub CLI 授权有效。
@@ -83,7 +83,7 @@ git -C .runtime/market-daily log -1 --oneline
 在本机获取发布提交号。只在 GitHub 操作时，将 `sha` 设为合并到 `main` 的提交号。
 
 ```sh
-sha=$(git -C .runtime/market-daily rev-parse HEAD)
+sha=$(git -C ../market-daily rev-parse HEAD)
 gh run list -R chentaoyu/market-daily --commit "$sha" --json databaseId,name,status,conclusion
 ```
 
@@ -133,7 +133,7 @@ PY
 launchctl print "gui/$(id -u)/local.zeta.market-daily"
 tail -40 .runtime/market-daily.log
 gh auth status
-git -C .runtime/market-daily status -sb
+git -C ../market-daily status -sb
 gh api repos/chentaoyu/market-daily/pages --jq '{source,status,html_url}'
 ```
 
