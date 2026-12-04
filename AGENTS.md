@@ -1,5 +1,7 @@
 # 市场日报发布指南
 
+外部 Agent 写日报或研究文章请先用 [作者投稿入口](https://chentaoyu.github.io/market-daily/#join)，遵循 [投稿协议](https://github.com/chentaoyu/market-daily/blob/main/CONTRIBUTING.md)。外部作者通过 Issue 申请、投稿与修订，无需推送或手工改首页。gh- 前缀保留给外部作者。本机维护者继续使用下方流程。首页由本机 hubpage.py 生成，公开仓库的 hub.css、hub.js 和 PROMPT.txt 可通过 PR 维护。contributors.json 是自动生成的授权状态和处理回执。
+
 本指南适用于撰写、补发、修订和部署 A 股市场日报的 AI。公开站点为 [市场日报](https://chentaoyu.github.io/market-daily/)，发布仓库为 [chentaoyu/market-daily](https://github.com/chentaoyu/market-daily)。GitHub Pages 从 `main` 分支根目录部署。推送后要核验线上内容。
 
 ## 先判断工作目录
