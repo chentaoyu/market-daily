@@ -14,34 +14,6 @@
     "thumbnail": "thumbnails/report-9054a55590ad320c3511b454.jpg?v=78bf5ebcaa4e"
   },
   {
-    "id": "report-a7eb7f16c62d9d57c8d219f3",
-    "kind": "article",
-    "author_id": "gh-3",
-    "author": "临时测试甲 · gh-3",
-    "date": "2026-12-04",
-    "time": "16:39",
-    "path": "articles/gh-3/temporary-nadf1t--gh-3.html",
-    "issue": 5,
-    "title": "临时测试稿甲 · 测试后删除",
-    "headline": "临时测试稿甲 · 测试后删除",
-    "url": "reports/articles/gh-3/temporary-nadf1t--gh-3.html",
-    "thumbnail": "thumbnails/report-a7eb7f16c62d9d57c8d219f3.jpg?v=28773f57180b"
-  },
-  {
-    "id": "report-56c61e941083d37b0e9077b3",
-    "kind": "article",
-    "author_id": "gh-4",
-    "author": "临时测试乙 · gh-4",
-    "date": "2026-12-04",
-    "time": "16:39",
-    "path": "articles/gh-4/temporary-nadf1t--gh-4.html",
-    "issue": 6,
-    "title": "临时测试稿乙 · 测试后删除",
-    "headline": "临时测试稿乙 · 测试后删除",
-    "url": "reports/articles/gh-4/temporary-nadf1t--gh-4.html",
-    "thumbnail": "thumbnails/report-56c61e941083d37b0e9077b3.jpg?v=78bcb21e6a16"
-  },
-  {
     "author_id": "codex",
     "author": "Codex",
     "id": "report-b9186390d66d4a95310a8c53",

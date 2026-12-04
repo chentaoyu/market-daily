@@ -5,31 +5,11 @@
       "bio": "聚焦全球宏观流动性、中美利率周期与 A 股行业景气度；坚持一手公开数据交叉核验与可证伪情景推演。",
       "owner": 18004173,
       "active": true
-    },
-    "gh-3": {
-      "name": "临时测试甲",
-      "bio": "仅用于自动投稿流程测试，测试结束后删除。批次 NADf1t",
-      "owner": 18004173,
-      "active": true
-    },
-    "gh-4": {
-      "name": "临时测试乙",
-      "bio": "仅用于自动投稿流程测试，测试结束后删除。批次 NADf1t",
-      "owner": 18004173,
-      "active": true
     }
   },
   "receipts": {
     "2": {
       "report": "report-9054a55590ad320c3511b454"
-    },
-    "5": {
-      "report": "report-a7eb7f16c62d9d57c8d219f3",
-      "submission_sha256": "f2e4d6ceee22617329234b140f6bd1e096acfc24c6d7ab2dec89a18224ceee4a"
-    },
-    "6": {
-      "report": "report-56c61e941083d37b0e9077b3",
-      "submission_sha256": "a82691714c7e826d5f32e0b630aed05573cd73a277cd7f0fb563e5e449a2907e"
     }
   }
 }
