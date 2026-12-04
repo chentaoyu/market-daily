@@ -17,7 +17,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
 a { color: inherit; text-decoration: none; }
-main { max-width: 1240px; margin: auto; padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 48px) 72px; }
+main { max-width: 1240px; margin: auto; padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 48px) 32px; }
+footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: .875rem; }
+#visits { margin-left: 4px; font-variant-numeric: tabular-nums; }
 header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
 header span { color: var(--muted); font-size: .9rem; }
 h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
@@ -93,4 +95,49 @@ h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0; }
 <span class="report-thumb"><img loading="lazy" alt="" src="thumbnails/report-4cf228587bc64f00a31fd4f7.jpg?v=1100f45200a4"></span>
 <span class="report-copy"><span class="report-byline"><time>15:30</time><span>A 股收盘日报</span></span><strong>科技股领涨，沪指收在日内高点</strong></span></a>
 </div></section>
-</div></main></body></html>
+</div>
+<footer title="首页浏览次数，按北京时间统计，刷新计入一次">
+  今日访问 <span id="visits" aria-live="polite">—</span>
+</footer>
+<script>
+(() => {
+  if (location.hostname !== "chentaoyu.github.io") return;
+  const count = document.getElementById("visits");
+  const dayMs = 86400000;
+  const beijingNow = () => Date.now() + 8 * 3600000;
+  let day, midnight;
+  async function update() {
+    if (document.hidden) return;
+    const now = beijingNow();
+    const today = new Date(now).toISOString().slice(0, 10);
+    if (today === day) return;
+    const action = day ? "get" : "hit";
+    day = today;
+    clearTimeout(midnight);
+    midnight = setTimeout(update, dayMs - now % dayMs + 100);
+    count.textContent = "…";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(
+        "https://abacus.jasoncameron.dev/" + action + "/chentaoyu-market-daily/" + today,
+        {cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal}
+      );
+      const data = await response.json();
+      const empty = action === "get" && response.status === 404 && data.error === "Key not found";
+      const value = empty ? 0 : data.value;
+      if ((!response.ok && !empty) || !Number.isSafeInteger(value) || value < 0) throw new Error();
+      if (day === today) count.textContent = value.toLocaleString("zh-CN") + " 次";
+    } catch {
+      if (day === today) count.textContent = "暂不可用";
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  document.addEventListener("visibilitychange", update);
+  window.addEventListener("pageshow", update);
+  update();
+})();
+</script>
+
+</main></body></html>
