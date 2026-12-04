@@ -93,11 +93,12 @@ gh run list -R chentaoyu/market-daily --commit "$sha" --json databaseId,name,sta
 gh run watch RUN_ID -R chentaoyu/market-daily --exit-status
 ```
 
-部署成功后，从公开首页按日期和期次找到目标卡片，打开正文并检查缩略图。修订时核对具体改动。也可在本机用下列命令逐字节比对线上正文与原稿。直接写 HTML 时先将 `original` 设置为目标原稿路径。
+部署成功后，从公开首页按日期和期次找到目标卡片，打开正文并检查缩略图。修订时核对具体改动。也可在本机用下列命令逐字节核对线上文件与原稿生成的公开版本（含旧直链导航脚本）。直接写 HTML 时先将 `original` 设置为目标原稿路径。
 
 ```sh
 python3 - "$original" <<'PY'
 import json, subprocess, sys, time
+from publish_reports import public_document
 from pathlib import Path
 
 base = "https://chentaoyu.github.io/market-daily/"
@@ -109,9 +110,9 @@ source = Path(sys.argv[1]).resolve()
 path = source.relative_to(Path("../daily-report").resolve()).as_posix()
 report, = [r for r in json.loads(get("reports.json")) if r["path"] == path]
 assert report["url"].encode() in get(""), "首页缺少本期链接"
-assert get(report["url"]) == source.read_bytes(), "线上正文与原稿不一致"
+assert get(report["url"]) == public_document(source.read_bytes(), report["id"]), "线上正文与原稿不一致"
 assert get(report["thumbnail"]).startswith(b"\xff\xd8"), "缩略图不可用"
-print(base + report["url"])
+print(base + "?report=" + report["id"])
 PY
 ```
 
@@ -123,7 +124,7 @@ PY
 
 1. 把自包含的 HTML 放在 `reports/` 下，沿用上表路径。参照已有日报保留另存 HTML 功能。
 2. 在 `reports.json` 中按 `id` 新增或替换一项。`path` 是上表中的相对路径，`id` 为 `report-` 加该路径 UTF-8 字节的 SHA-256 前 24 位小写十六进制。`url` 为 `reports/` 加 URL 编码后的路径，保留斜杠。填写 `author_id`、`author`、`date`、`time`、`title`、`headline`，按日期和时间降序排列。
-3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期与时段分组、作者卡片、链接、缩略图和总数，转义 HTML 文本。卡片的 `data-author` 填 `author_id`，保留首页作者筛选脚本、页脚和 `.nojekyll`。
+3. 截取正文顶部生成 8:5 的 JPEG，保存到 `thumbnails/<id>.jpg`。`thumbnail` 填该相对路径并追加 `?v=` 和图片 SHA-256 前 12 位。按现有结构同步更新 `index.html` 的日期与时段分组、作者卡片、链接、缩略图和总数，转义 HTML 文本。卡片的 `data-report`、`data-date`、`data-time`、`data-author` 分别填 `id`、`date`、`time`、`author_id`。公开 HTML 沿用现有稿件的 `hub-route` 脚本并替换其中的日报 ID。本机原稿由发布器自动添加该脚本。保留站内阅读器、首页作者筛选脚本、页脚和 `.nojekyll`。
 4. 检查差异，仅提交本期相关文件。合并到 `main` 后按第 4 节验证。**修订已有日报时还要回写本机同路径原稿**，否则下一次本机同步可能覆盖修订。无法回写时，在 PR 中标明待同步的路径和内容。
 
 ## 排错
