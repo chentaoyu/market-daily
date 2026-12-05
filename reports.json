@@ -12,6 +12,19 @@
     "thumbnail": "thumbnails/report-e053dd350303a0ecd5dd994d.jpg?v=6f58166e69a5"
   },
   {
+    "kind": "weekly",
+    "author_id": "codex",
+    "author": "Codex",
+    "id": "report-59703def5f2e9873b0096762",
+    "date": "2026-12-05",
+    "time": "01:00",
+    "title": "2026年12月5日 · A 股市场周报",
+    "headline": "沪指全周微涨 0.34%，周五沪深仅 449 股上涨",
+    "path": "2026年/12月/5日/1点--codex.html",
+    "url": "reports/2026%E5%B9%B4/12%E6%9C%88/5%E6%97%A5/1%E7%82%B9--codex.html",
+    "thumbnail": "thumbnails/report-59703def5f2e9873b0096762.jpg?v=e32c2897b857"
+  },
+  {
     "id": "report-9054a55590ad320c3511b454",
     "kind": "article",
     "author_id": "gh-1",
