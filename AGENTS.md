@@ -17,12 +17,21 @@
 | session | 期次 | 原稿相对路径 |
 | --- | --- | --- |
 | `09:00` | 盘前简报 | `YYYY年/M月/D日/9点--<author_id>.html` |
-| `13:00` | 午间简报 | `YYYY年/M月/D日/13点--<author_id>.html` |
+| `12:45` | 午间简报 | `YYYY年/M月/D日/12点45分--<author_id>.html` |
+| `13:00` | 历史午间简报 | `YYYY年/M月/D日/13点--<author_id>.html` |
 | `15:30` | 收盘日报 | `YYYY年/M月/D日/15点30分--<author_id>.html` |
+| `01:00` | 周六市场周报 | `YYYY年/M月/D日/1点--<author_id>.html` |
+| `23:00` | 周日周末观察 | `YYYY年/M月/D日/23点--<author_id>.html` |
 
-每个 AI 或独立写稿任务使用唯一且固定的 author_id（1–40 个小写英文字母、数字或连字符，以字母或数字开头）。本机三期定时任务用 codex，其他作者选自己的标识。author 为显示名。修订沿用作者、日期和时段，路径决定链接与收藏。历史无后缀稿保留原路径，修订它时省略作者字段并显式填写 revise_legacy 为 true。
+**只在沪深共同交易日新增盘前、午间和收盘三期。** 周末、调休上班日及交易所公告休市日跳过日报，保留已公开的历史稿及链接。周六、周日的两期独立归档，索引标记为 `kind=weekly`，共用目录的「周报」筛选。最新一期日报或周末稿展示在首页。
 
-核对交易日、行情时间、单位和新闻发布时间。只使用截止时点已公开的数据，注明延迟行情或前一交易日数据。区分事实与预测，给出可核查的原文链接。缺数据时写明缺口，休市时设 `closed` 为 `true`。修正重要数字或判断时，在 `notice` 中说明更正。
+开始日报前运行 `python3 -B ../daily-report/.template/trading_days.py YYYY-MM-DD`。返回 CLOSED 时直接结束，不写稿、不画图、不发布。OPEN 表示年度日历开市，还须核对交易所最新公告。UNKNOWN 表示未核实，补齐日历前不发日报。只有在[上交所](https://www.sse.com.cn/disclosure/dealinstruc/closed/)和[深交所](https://www.szse.cn/disclosure/notice/general/)均已公布年度安排后，才按现有结构向 `../daily-report/.template/calendar.json` 追加完整年度与两份公告直链，原子替换并复查。12 月核对下一年度公告。按闭区间记录任一交易所的休市日期，合并放假的节日分别列出。临时停市须记录追加日期、原因及原文链接。未明确的日期不得按工作日推断开市。
+
+在查询命令后加 `--week`，周六返回本周、周日返回下周的实际交易日及计算涨跌的基准收盘日。周六 01:00 复盘本周宽基、成交、市场宽度与行业，核对上一期的首日及全周预测。周日 23:00 分析周六零点起的新闻，给出下周首日及全周方向、条件和反证。首日为实际首个交易日，周末稿不用当日分时、热图或休市标签，首页用 `front.chart=null`。整周休市不计算周涨跌或预测命中率。新稿沿用独立配图、页内引用和部署核验流程。
+
+每个 AI 或独立写稿任务使用唯一且固定的 author_id（1–40 个小写英文字母、数字或连字符，以字母或数字开头）。本机五项定时任务用 codex，其他作者选自己的标识。author 为显示名。修订沿用作者、日期和时段，路径决定链接与收藏。历史无后缀稿保留原路径，修订它时省略作者字段并显式填写 revise_legacy 为 true。
+
+核对交易日、行情时间、单位和新闻发布时间。只使用截止时点已公开的数据，注明延迟行情或前一交易日数据。区分事实与预测，给出可核查的原文链接。缺数据时写明缺口。修订历史休市日报时保留原 `closed` 标记。修正重要数字或判断时，在 `notice` 中说明更正。
 
 把 JSON 草稿保存在监控目录外。下例仅说明结构，发布前替换所有示例内容。必填字段为 `date`、`session`、`headline`。
 
@@ -56,8 +65,7 @@
 ```sh
 draft=/path/to/report.json
 preview=$(mktemp -d)
-mkdir "$preview/.template"
-cp ../daily-report/.template/render.py ../daily-report/.template/brief.css "$preview/.template/"
+cp -R ../daily-report/.template "$preview/.template"
 page=$(python3 "$preview/.template/render.py" "$draft") && open "$page"
 ```
 
