@@ -83,7 +83,10 @@ summary{cursor:pointer;width:fit-content}table{border-collapse:collapse;width:10
 .refs a:target{outline:2px solid currentColor;outline-offset:2px}
 </style><script id="market-front" type="application/json">{"version":1,"date":"2026-12-05","session":"09:00","summary":"周末休市，沪深下次开市为 12 月 7 日。美国就业弱于预期，黄金从低位反弹，费城半导体大跌。维持周一大盘偏弱的判断，但上调黄金股预期。","metrics":[["费城半导体","−6.40%","纳指 −2.37% · A50 夜盘 +0.32%"],["伦敦金 · 美元/盎司","3,794.92","05:54 · 较周五沪深收盘时 +4.14%"],["布油 2 月 · 美元/桶","91.63","前结算 92.94 · 跌 1.41%"],["沪指 · 周五低点","3,607.62","离周五收盘仅 11.07 点"]],"series":[]}</script><style>:root{--paper:#fcfaf4;--ink:#17283a;--red:#a53624;--muted:#566876;--rule:#d9d6cc;--blue:#155e8b;--serif:"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;--anchor:16px}
 body{overflow-anchor:none}
-#essay{max-width:1440px;width:100%;padding:0 0 30px}
+/* Align cover text and guide to the centered two-column reading area. */
+#essay{--guide-width:clamp(196px,23vw,268px);--text-width:780px;--column-gap:clamp(28px,4.5vw,66px);
+  --inset:max(4%,calc((100% - var(--guide-width) - var(--text-width) - var(--column-gap)) / 2));
+  max-width:1440px;width:100%;padding:0 0 30px}
 #essay a,#panel a{text-decoration:none}
 #essay a:hover,#panel a:hover{text-decoration:underline}
 :is(#essay,#panel) button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
@@ -91,11 +94,11 @@ body{overflow-anchor:none}
 :is(#essay,#panel) :focus-visible{outline:2px solid #2576a4;outline-offset:2px}
 #essay :is(.place,.step)[tabindex="-1"]:focus{outline:0}
 [hidden]{display:none!important}
-#essay-front{padding:28px 5% 44px;min-height:clamp(430px,47vw,647px);display:flex;align-items:stretch;flex-direction:column;gap:36px;border:0;color:#fff;background:linear-gradient(90deg,#122332dc,transparent 92%),linear-gradient(0deg,#0c1e30f2 1%,transparent 96%),var(--sky) center / cover,#172737}
+#essay-front{padding:28px var(--inset) 44px;min-height:clamp(430px,47vw,647px);display:flex;align-items:stretch;flex-direction:column;gap:36px;border:0;color:#fff;background:linear-gradient(90deg,#122332dc,transparent 92%),linear-gradient(0deg,#0c1e30f2 1%,transparent 96%),var(--sky) center / cover,#172737}
 .brand,.byline{display:flex;align-items:center;gap:10px 16px;font-size:14px;flex-wrap:wrap}
 .brand{gap:10px}
-.brand>span:first-child{font:bold 23px var(--serif);padding:4px;color:#411c13;background:#ffccae;border-radius:3px}
-.brand b{font-size:19px;letter-spacing:.06em}
+.brand>span:first-child{font:bold 15px/1.25 var(--serif);padding:2px 4px;color:#411c13;background:#ffccae;border-radius:3px}
+.brand b{order:-1;font-size:19px;letter-spacing:.06em}
 .brand em{font-weight:660;font-style:normal;color:#ffccae;padding-left:11px;border-left:1px solid #ddd}
 #save{margin-left:auto}
 #essay-front h1{font:800 clamp(38px,4.26vw,62px)/1.28 var(--serif);letter-spacing:-.01em;color:white;max-width:15em;text-wrap:balance}
@@ -105,7 +108,7 @@ body{overflow-anchor:none}
 .stampInfo{max-width:46em;margin-top:12px}
 .isReady .stampInfo,.isReady .byline{font-size:14px}
 .isReady .stampInfo{display:none}
-#essayBody{display:grid;grid-template-columns:clamp(196px,23vw,268px) minmax(0,780px);gap:clamp(28px,4.5vw,66px);justify-content:center;align-items:start;padding:clamp(36px,5.4vw,72px) 4% 0}
+#essayBody{display:grid;grid-template-columns:var(--guide-width) minmax(0,var(--text-width));gap:var(--column-gap);align-items:start;padding:clamp(36px,5.4vw,72px) var(--inset) 0}
 #essay article{min-width:0;overflow-wrap:anywhere}
 #essay article :is(.step,.place,.source-item,[id^=ref-]){scroll-margin-top:var(--anchor)}
 #essay .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;margin:0 0 34px;border-top:none;padding:0 0 25px}
@@ -152,6 +155,9 @@ body{overflow-anchor:none}
 .navrow:has([aria-expanded=true]){border-color:transparent}
 .chapterLink{display:flex;align-items:center;flex:1;gap:8px;min-width:0;min-height:41px;padding:6px 7px;color:var(--ink);font-weight:580;font-size:14px;overflow-wrap:anywhere}
 .chapterLink small{min-width:22px;text-align:center;color:var(--muted);font-weight:520}
+#guide .chapterLink{padding-inline:0}
+#guide .chapterLink small{order:1;margin-left:auto;flex:none}
+#guide .chapterLink:only-child{padding-right:38px}
 .navrow button{width:38px;flex:none}
 .navrow i{display:inline-block;font:700 19px system-ui;color:var(--muted);transition:transform .17s}
 .navrow [aria-expanded=true] i{transform:rotate(90deg)}
@@ -178,13 +184,14 @@ html:has(#panel[open]){overflow:hidden;scrollbar-gutter:var(--gutter,auto)}
 #mobileTools{display:none}
 @media(max-width:790px){
  :root{--anchor:58px}
- #essayBody{display:block;padding:27px 5% 0}
- #essay-front{min-height:440px;padding:20px 5% 32px;background:linear-gradient(180deg,#071925aa,#0719252b 18%,#0c1e30a6 33%,#0c1e30d4 50%,#0c1e30 99%),var(--sky) center / cover,#132632}
+ #essay{--inset:5%}
+ #essayBody{display:block;padding:27px var(--inset) 0}
+ #essay-front{min-height:440px;padding:20px var(--inset) 32px;background:linear-gradient(180deg,#071925aa,#0719252b 18%,#0c1e30a6 33%,#0c1e30d4 50%,#0c1e30 99%),var(--sky) center / cover,#132632}
  #essay-front h1{font-size:clamp(29px,7.8vw,42px);line-height:1.33}
  #essay .brand{font-size:13px;gap:7px}
  #essay .byline{font-size:13px;gap:8px 14px}
  .isReady #side{display:none}
- .isReady #mobileTools{display:flex;position:sticky;top:0;z-index:12;background:var(--paper);box-shadow:0 3px 12px #12233211;border-bottom:1px solid var(--rule);padding:0 4%;gap:12px}
+ .isReady #mobileTools{display:flex;position:sticky;top:0;z-index:12;background:var(--paper);box-shadow:0 3px 12px #12233211;border-bottom:1px solid var(--rule);padding:0 var(--inset);gap:12px}
  #mobileTools button{min-height:43px;font-size:14px;font-weight:670}
  #mobileTools button:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
  #mobileTools button:last-child{font-size:22px;padding:0 5px}

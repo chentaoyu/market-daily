@@ -487,10 +487,13 @@ function chart(container, rows, names) {
   mobile.onchange=()=>drawer(false);
   function alignReader(){
     if(!frame)return;
-    const content=frame.contentDocument?.querySelector('main > header, article > header')
-      || frame.contentDocument?.querySelector('h1');
+    const doc=frame.contentDocument;
+    // The illustrated cover extends beyond its text column.
+    const intro=doc?.querySelector('#essay-front .intro');
+    const content=intro || doc?.querySelector('main > header, article > header') || doc?.querySelector('h1');
     const edges=content?.getBoundingClientRect();
     const bar=reader.querySelector('.reader-bar');
+    bar.classList.toggle('illustrated',Boolean(intro));
     bar.style.paddingLeft=edges?.width ? Math.max(0,edges.left)+'px' : '';
     bar.style.paddingRight=edges?.width ? Math.max(0,frame.getBoundingClientRect().width-edges.right)+'px' : '';
   }

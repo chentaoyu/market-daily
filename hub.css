@@ -132,6 +132,10 @@ button:disabled{opacity:.5;cursor:default}
   #directory{overflow:auto}
   #directory #scroll{flex:none;overflow:visible}
 }
+@media(max-width:640px){
+ .reader-bar.illustrated #timeline-link{position:relative;margin-left:-10px;padding-left:10px}
+ .reader-bar.illustrated #timeline-link::before{content:"‹";position:absolute;left:0}
+}
 .reader-bar button{white-space:nowrap}
 .reader-bar .directory-toggle{padding-right:0}
 @media(min-width:876px){
