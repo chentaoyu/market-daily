@@ -5,29 +5,94 @@ import json
 import math
 import re
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
+from runpy import run_path
 from urllib.parse import urlsplit
 
 LAYOUTS = {
     "feature": ("专题长文", "标题与主图优先，适合围绕一个市场问题展开。"),
     "dashboard": ("数据看板", "在同屏比较指标和走势，适合行情与行业对照。"),
     "brief": ("研究简报", "先读摘要和判断条件，再看图表及正文。"),
-    "evidence": ("证据复盘", "沿章节和来源逐项核对，适合多段论证。"),
+    "evidence": ("证据复盘", "正文旁汇总判断和来源，适合多段论证。"),
 }
 DEFAULT_LAYOUT = "feature"
 LIMIT = 48000
 STYLE = Path(__file__).with_name("article.css")
+GUIDE = Path(__file__).with_name("article_guide.py")
 FIELDS = set(("kind author_id slug date session headline summary sources source_data events signals "
               "notice metrics market_time closed charts previous layout").split())
 CHART_FIELDS = set("type title unit note series rows refs digits".split())
 READER = """
+(() => {
+const {chapters, toolbar, modal, close} = reportGuide;
+const places = chapters.map(link => document.getElementById(link.hash.slice(1)));
+const trail = [];
+let current = places[0], pending;
+
+function update() {
+  const edge = toolbar.offsetHeight + 20;
+  current = places[0];
+  let nearest = -Infinity;
+  for (const place of places) {
+    const top = place.getBoundingClientRect().top;
+    if (top <= edge && top > nearest) { current = place; nearest = top; }
+  }
+  reportGuide.select(current.id);
+  toolbar.lastElementChild.disabled = current === places.at(-1);
+  const end = document.documentElement.scrollHeight - innerHeight;
+  document.getElementById("percent").textContent = (end > 0 ? Math.round(scrollY / end * 100) : 0) + "%";
+  for (const button of document.querySelectorAll('[data-tool="back"]')) button.disabled = !trail.length;
+}
+function refresh() {
+  if (pending) return;
+  pending = requestAnimationFrame(() => { pending = 0; update(); });
+}
+function jump(target) {
+  close();
+  const before = scrollY;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.matches("details")) node.open = true;
+  }
+  target.scrollIntoView();
+  if (before !== scrollY) {
+    trail.push(before);
+    if (trail.length > 30) trail.shift();
+  }
+  update();
+}
 document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const guideLink = event.target.closest('#guide a[href^="#"],#panel a[href^="#"]');
+  if (guideLink) {
+    const target = document.getElementById(guideLink.hash.slice(1));
+    if (target) { event.preventDefault(); jump(target); }
+    return;
+  }
+  const tool = event.target.closest('[data-tool="back"],[data-tool="next"]');
+  if (tool) {
+    if (tool.dataset.tool === "next") {
+      const next = places[places.indexOf(current) + 1];
+      if (next) jump(next);
+    } else if (trail.length) {
+      close();
+      scrollTo(0, trail.pop());
+      update();
+    }
+    return;
+  }
   const citation = event.target.closest("a[data-reference]");
   if (!citation) return;
   const source = document.getElementById(citation.hash.slice(1));
   if (!source) return;
   source.querySelector(".return-ref").href = "#" + citation.id;
   source.open = true;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal.open) {
+    event.preventDefault();
+    close();
+  }
 });
 function revealSource() {
   const source = document.getElementById(location.hash.slice(1));
@@ -38,19 +103,15 @@ function revealSource() {
 }
 addEventListener("hashchange", revealSource);
 revealSource();
-document.getElementById("save").addEventListener("click", event => {
-  event.preventDefault();
-  const url = URL.createObjectURL(new Blob(["<!doctype html>", document.documentElement.outerHTML],
-                                           {type: "text/html;charset=utf-8"}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = event.currentTarget.download;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+addEventListener("scroll", refresh, {passive:true});
+new ResizeObserver(refresh).observe(document.querySelector("main"));
+update();
+})();
 """
+
+@lru_cache(maxsize=1)
+def guide_template():
+    return run_path(str(GUIDE))
 
 
 class Invalid(ValueError):
@@ -301,7 +362,7 @@ def plot(chart):
 
 def figures(charts, cite):
     parts = []
-    for chart in charts:
+    for index, chart in enumerate(charts, 1):
         names = chart["series"]
         legend = "".join(f'<li><i class="series-{index + 1}" aria-hidden="true"></i>{escape(name)}</li>'
                          for index, name in enumerate(names))
@@ -309,12 +370,12 @@ def figures(charts, cite):
         rows = [[row[0], *(display_number(value, chart.get("digits", 2)) for value in row[1:])] for row in chart["rows"]]
         columns = ["日期 / 类别", *(name + "（" + units + "）" for name in names)]
         note = escape(chart.get("note", ""))
-        parts.append(f'<figure class="chart"><header><h2>{escape(chart["title"])}</h2><span>{escape(units)}</span></header>'
+        parts.append(f'<figure class="chart" id="article-chart-{index}"><header><h2>{escape(chart["title"])}</h2><span>{escape(units)}</span></header>'
                      f'<ul class="legend">{legend}</ul>{plot(chart)}'
                      f'<figcaption><p>{note}</p><div class="citations">{cite(chart["refs"])}</div></figcaption>'
                      f'<details class="chart-data"><summary>图表数据</summary>{table(columns, rows, "图表数据")}</details>'
                      '</figure>')
-    return '<section class="figures" aria-label="图表">' + "".join(parts) + "</section>" if parts else ""
+    return '<section class="figures" id="article-charts" aria-label="图表">' + "".join(parts) + "</section>" if parts else ""
 
 
 def short_summary(summary, limit=128):
@@ -334,7 +395,6 @@ def render(doc, author=None, layout=None):
     author = text(author or doc["author_id"], 75)
     cutoff = f'{doc["date"]} {doc["session"]}'
     headline = escape(doc["headline"].strip())
-    stem = f'{doc["slug"]}--{doc["author_id"]}'
     refs_used = {}
 
     def cite(ids):
@@ -354,19 +414,30 @@ def render(doc, author=None, layout=None):
     notice = f'<aside class="notice">{escape(doc["notice"])}</aside>' if doc.get("notice") else ""
     metrics = "".join(f'<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd><small>{escape(detail)}</small></div>'
                       for label, value, detail in doc.get("metrics", []))
-    metrics = f'<dl class="metrics" aria-label="关键指标">{metrics}</dl>' if metrics else ""
+    metrics = f'<dl class="metrics" id="article-metrics" aria-label="关键指标">{metrics}</dl>' if metrics else ""
     charts = figures(doc.get("charts", []), cite)
-    events, contents = [], []
+    guide_rows = [("article-overview", "文章摘要", "首", [])]
+
+    def guide_row(target, label, parts=(), *, mark=None):
+        guide_rows.append((target, label, mark or f"{len(guide_rows):02}", parts))
+
+    if charts:
+        guide_row("article-charts", "图表",
+                  [(f"article-chart-{index}", chart["title"]) for index, chart in enumerate(doc["charts"], 1)])
+    if metrics:
+        guide_row("article-metrics", "关键指标")
+    events = []
     for index, (label, name, paragraph, ref) in enumerate(doc["events"], 1):
         events.append(f'<section class="chapter" id="chapter-{index}"><span class="chapter-no">{escape(label)}</span>'
                       f'<div><h3>{escape(name)}</h3><p>{escape(paragraph)}</p><div class="citations">{cite([ref])}</div></div></section>')
-        contents.append(f'<li><a href="#chapter-{index}">{escape(name)}</a></li>')
+        guide_row(f"chapter-{index}", name)
     story = '<section class="story" id="story"><h2>正文</h2>' + "".join(events) + "</section>"
-    toc = '<nav class="contents" aria-label="文章目录"><h2>阅读目录</h2><ol>' + "".join(contents) + '</ol>'
-    toc += '<a class="see-sources" href="#references">引用来源与数据 ↓</a></nav>'
     signals = "".join(f'<li><h3>{escape(label)}</h3><p>{escape(detail)}</p></li>'
                       for label, detail in doc.get("signals", []))
-    signals = f'<aside class="signals"><h2>判断与验证</h2><ul>{signals}</ul></aside>' if signals else ""
+    if signals:
+        signals = f'<aside class="signals" id="article-signals"><h2>判断与验证</h2><ul>{signals}</ul></aside>'
+        guide_row("article-signals", "判断与验证")
+    guide_row("references", "引用来源", mark="引")
     sources = []
     for number, (name, url) in enumerate(doc["sources"], 1):
         snapshot = doc["source_data"][str(number)]
@@ -380,27 +451,28 @@ def render(doc, author=None, layout=None):
                        f'<nav><a class="return-ref" href="{back}">↑ {label}</a>'
                        f'<a href="{escape(url)}" rel="noreferrer">查看原文 ↗</a></nav></div></details>')
     source_list = '<section id="references"><h2>引用来源与数据</h2>' + "".join(sources) + "</section>"
-    intro = f'<div class="intro">{title}{summary}</div>'
+    intro = f'<div class="intro" id="article-overview">{title}{summary}</div>'
     if layout == "feature":
-        content = intro + notice + charts + metrics + '<div class="reading">' + story + signals + '</div>' + source_list
+        content = charts + metrics + '<div class="reading">' + story + signals + '</div>' + source_list
     elif layout == "dashboard":
-        content = (intro + notice + '<div class="market-panel">' + charts + metrics + '</div>'
+        content = ('<div class="market-panel">' + charts + metrics + '</div>'
                    + '<div class="reading">' + story + signals + '</div>' + source_list)
     elif layout == "brief":
         conditions = ('<details class="brief-conditions"><summary>判断与验证</summary>'
                       + signals + '</details>') if signals else ""
-        content = ('<div class="brief-top">' + title + '<div>' + summary + conditions + '</div></div>'
-                   + notice + '<div class="brief-body">' + charts + metrics + story + '</div>' + source_list)
+        intro = f'<div class="brief-top" id="article-overview">{title}<div>{summary}{conditions}</div></div>'
+        content = ('<div class="brief-body">' + charts + metrics + story + '</div>' + source_list)
     else:
-        content = (intro + notice + '<div class="evidence-grid">' + charts + toc +
-                   metrics + story + signals + source_list + '</div>')
-    css = STYLE.read_text(encoding="utf-8")
+        content = charts + metrics + '<div class="evidence-reading">' + story + '<div>' + signals + source_list + '</div></div>'
+    guide = guide_template()
+    css = STYLE.read_text(encoding="utf-8") + guide["STYLE"]
+    navigation = guide["TOOLBAR"] + '<div class="with-guide">' + guide["SIDEBAR"]
+    reader_end = guide["PANEL"] + guide["data_script"](guide_rows) + '<script>' + guide["SCRIPT"] + READER + '</script>'
     return (f'<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="author" content="{escape(author)}"><title>{headline} · 市场日报</title><style>{css}</style></head>'
-            f'<body class="{layout}"><main><header class="mast"><b>市场日报<span>研究文章</span></b>'
-            f'<a href="{stem}.html" id="save" download="{doc["date"]}-{stem}.html">另存 HTML ↓</a></header>'
-            f'{content}</main><script>{READER}</script></body></html>\n')
+            f'<body class="{layout}"><main><header class="mast"><b>市场日报<span>研究文章</span></b></header>'
+            f'{intro}{notice}{navigation}<article>{content}</article></div></main>{reader_end}</body></html>\n')
 
 
 def chooser(paths):
