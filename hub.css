@@ -1,4 +1,4 @@
-:root{--canvas:#faf5ea;--text:#201e19;--line:#b8ae9d;--muted:#645c51;--red:#b42d16;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
+:root{--canvas:#faf5ea;--paper:#fffdf6;--tint:#efe4d1;--text:#201e19;--line:#b8ae9d;--muted:#645c51;--red:#b42d16;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
 :root{-webkit-tap-highlight-color:transparent}
 :focus{outline:none}
 :where(a,button,summary):focus-visible{text-decoration:underline;text-underline-offset:.18em}
@@ -38,7 +38,7 @@ header .join{border:none;font:600 15px system-ui;padding:10px}
 #tools{flex-wrap:wrap;margin:12px 0}
 #tabs{width:100%;margin-bottom:5px}
 #tabs button,#calendar button,#shut,.directory-toggle{border:none;padding:7px 10px;border-radius:6px;font-size:14px}
-#tabs button[aria-pressed=true]{color:var(--red);background:#efe4d1;font-weight:700}
+#tabs button[aria-pressed=true]{color:var(--red);background:var(--tint);font-weight:700}
 #query,#author{height:38px;background:#efeadd;border:none;font-size:14px;padding:5px 9px}
 #query{flex:1}
 #author{max-width:40%}
@@ -55,7 +55,7 @@ header .join{border:none;font:600 15px system-ui;padding:10px}
 .report-link strong,#people strong{font-size:15px;font-weight:630;overflow-wrap:anywhere}
 .byline{margin-top:5px;font-size:12px}
 .pv{white-space:nowrap;font-variant-numeric:tabular-nums}
-.report-link:hover,.report-link[aria-current=page],#people a:hover{background:#efe4d1}
+.report-link:hover,.report-link[aria-current=page],#people a:hover{background:var(--tint)}
 #people a{display:grid;padding:14px 6px;gap:5px;font-size:14px}
 footer{border:0}
 .directory-toggle,#shut{display:none}
@@ -148,7 +148,7 @@ button:disabled{opacity:.5;cursor:default}
 /* Research submissions. Keep the public notice and copy action outside the scroll area. */
 html:has(#submit[open]){overflow:hidden;scrollbar-gutter:auto;padding-right:var(--submit-gutter,0px)}
 #submit{
-  --paper:#fffdf6;--hair:#e3ded3;--pad:36px;
+  --hair:#e3ded3;--pad:36px;
   inset:0;position:fixed;width:100%;height:100%;max-width:none;max-height:none;margin:0;
   padding:18px;overflow:hidden;border:none;background:transparent;color:#29231f;
   font:15px/1.6 system-ui,"PingFang SC",sans-serif;

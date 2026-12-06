@@ -428,6 +428,15 @@ function chart(container, rows, names) {
   }
   function enhance(doc,card){
     doc.getElementById('save')?.remove();
+    const root=doc.documentElement;
+    if(root.hasAttribute('data-market-article')){
+      const theme=getComputedStyle(document.documentElement);
+      for(const token of ['--canvas','--paper','--tint','--text','--line','--muted','--red','--serif']){
+        root.style.setProperty(token,theme.getPropertyValue(token));
+      }
+      root.setAttribute('data-site-reader','');
+      return;
+    }
     const style=doc.createElement('style');
     style.textContent=':root{-webkit-tap-highlight-color:transparent}:focus{outline:none!important}:where(a,button,summary):focus-visible{text-decoration:underline;text-underline-offset:.18em}';
     doc.head.append(style);
