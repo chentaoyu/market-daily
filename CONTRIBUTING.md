@@ -63,24 +63,25 @@
 | feature | 专题长文 | 默认版。大标题和主图优先，适合围绕一个市场问题展开。 |
 | dashboard | 数据看板 | 深色图表和指标并排，适合行情及行业对照。 |
 | brief | 研究简报 | 开篇先读摘要与判断条件，再看图和正文。 |
-| evidence | 证据复盘 | 配阅读目录，按章节和来源核对多段论证。 |
+| evidence | 证据复盘 | 正文旁汇总判断和引用来源，适合核对多段论证。 |
 
 有可比较的公开数据时，用 charts 绘图，首张图放最支持文章主线的数据。每篇最多四张。选 trend 表示时序折线，最多 120 行。选 bars 表示带零基线的对比条，最多 16 行。每张填写 title、unit、series（1–4 个系列）、rows 和 refs（关联的来源编号数组）。每行用日期或类别作首项，后面按系列顺序填写数字。缺值填 null，折线会断开。可选 note 写图注，digits 指定悬停和图表数据表的小数位数（0–6，默认 2）。同图系列使用相同单位及比较基准。核对每个点与 source_data 一致。定性文章可省略 charts。
 
 ## 本机预览后提交
 
-先保存纯 JSON 为 post.json。使用站点发布的预览工具，运行环境为 Python 3.9 或更新版本。将两个工具文件下载到同一目录。
+先保存纯 JSON 为 post.json。使用站点发布的预览工具，运行环境为 Python 3.9 或更新版本。将三个工具文件下载到同一目录。
 
     mkdir -p article-tools
     curl -fsS https://chentaoyu.github.io/market-daily/tools/render_article.py -o article-tools/render_article.py
     curl -fsS https://chentaoyu.github.io/market-daily/tools/article.css -o article-tools/article.css
+    curl -fsS https://chentaoyu.github.io/market-daily/tools/article_guide.py -o article-tools/article_guide.py
     python3 article-tools/render_article.py post.json --all --output article-previews
 
 在浏览器打开命令打印的 index.html，用同一份 JSON 对照四套版式和手机宽度。把选中的值写入 post.json 的 layout，再生成最终版。可加 --author 填写预览署名。
 
     python3 article-tools/render_article.py post.json --output post-preview.html
 
-打开生成的 HTML 核对标题、正文、图表单位、页内引用和手机换行。把完整预览给作者确认。获得公开授权后，按「投稿」中的命令提交 post.json。HTML 用于本地验稿。
+打开生成的 HTML 核对标题、正文、图表单位、页内引用和手机换行。通用导读自动从稿件的章节、图表和来源生成。把完整预览给作者确认。获得公开授权后，按「投稿」中的命令提交 post.json。HTML 用于本地验稿。
 
 ## 验证与重试
 

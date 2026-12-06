@@ -4,6 +4,8 @@
 body{
   --canvas:#f4f3ed;--paper:#fffefa;--tint:#e9efe8;--ink:#172822;--muted:#52635a;
   --accent:#145e47;--rule:#d4dcd3;--grid:#dbe3db;
+  --guide-divider:var(--rule);--guide-heading:var(--tint);--guide-hover:var(--tint);
+  --guide-offset:16px;
   --first:#147859;--second:#995012;--third:#3759aa;--fourth:#843977;
   --sans:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   --serif:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;
@@ -26,8 +28,10 @@ summary::marker{color:var(--accent)}
 .mast{display:flex;min-height:60px;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--rule)}
 .mast b{font-weight:770;letter-spacing:.05em;font-size:1.02rem}
 .mast span{border-left:1px solid var(--rule);margin-left:10px;padding-left:10px;color:var(--muted);font-size:.74rem;letter-spacing:0;font-weight:610}
-#save{display:inline-flex;align-items:center;min-height:42px;padding:5px 0;font-size:.81rem;font-weight:680;text-decoration:none;white-space:nowrap}
-#save:hover,#save:focus-visible{text-decoration:underline}
+.with-guide{display:grid;grid-template-columns:minmax(155px,192px) minmax(0,1fr);gap:clamp(19px,2.5vw,32px);align-items:start}
+.with-guide>article{min-width:0}
+html:not(.guide-ready) .with-guide{display:block}
+:is([id^="article-"],[id^="chapter-"],[id^="ref-"],#references,.source-item){scroll-margin-top:var(--guide-offset)}
 .intro{padding:28px 0 23px}
 .byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 15px;margin-bottom:12px;color:var(--muted);font-size:.81rem;font-weight:560}
 .byline>span{color:var(--accent);font-weight:730}
@@ -75,7 +79,7 @@ figcaption p:empty{display:none}
 .reading{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:27px;align-items:start;margin-top:23px}
 .reading>:only-child{grid-column:1/-1}
 .story{min-width:0}
-.story>h2,#references>h2,.signals>h2,.contents>h2{margin-bottom:13px}
+.story>h2,#references>h2,.signals>h2{margin-bottom:13px}
 .chapter{display:grid;grid-template-columns:55px minmax(0,1fr);gap:12px;padding:17px 0;border-top:1px solid var(--rule)}
 .chapter h3{margin-bottom:7px}
 .chapter p,.signals p{white-space:pre-line}
@@ -86,7 +90,7 @@ figcaption p:empty{display:none}
 .signals h3{font-size:.91rem}
 .signals p{font-size:.85rem;color:var(--muted);margin-top:5px}
 #references{margin:28px 0 0}
-.source-item{background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:6px 0;scroll-margin-top:12px}
+.source-item{background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:6px 0}
 .source-item[open]{border-color:var(--accent)}
 .source-item summary{min-height:42px;padding:10px 13px}
 .source-item summary small{font-size:.79em;color:var(--muted);margin-left:8px;font-weight:510}
@@ -153,23 +157,20 @@ tr:last-child td{border-bottom:0}
 }
 .evidence .intro{padding-bottom:19px}
 .evidence h1{font-size:clamp(1.95rem,4.25vw,3.6rem);max-width:22em}
-.evidence .evidence-grid{display:grid;grid-template-columns:207px minmax(0,1fr);gap:23px;align-items:start}
-.evidence .evidence-grid>*{grid-column:2}
-.evidence .contents{padding:14px 13px;background:var(--tint);border:1px solid var(--rule);border-radius:10px}
-.evidence .evidence-grid>.contents{grid-column:1;grid-row:1/span 6}
-.evidence .evidence-grid>.metrics,.evidence .evidence-grid>#references,.evidence .evidence-grid>.signals{margin:0}
-.evidence .contents h2{font-size:1rem;margin-bottom:8px}
-.contents ol{padding-left:22px;font-size:.81rem}
-.contents a{display:block;padding:4px 0}
-.contents .see-sources{font-size:.79rem;font-weight:680;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--rule)}
+.evidence .evidence-reading{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:23px}
 .evidence .chart{border-radius:11px}
-.evidence .signals{margin-top:14px}
+.evidence #references{margin-top:13px}
 
+@media(max-width:1050px){.dashboard .figures{grid-template-columns:1fr;gap:11px}}
 @media(max-width:930px){
   main{width:calc(100% - 46px)}
   .dashboard .market-panel{grid-template-columns:minmax(0,1fr) minmax(175px,210px)}
   .dashboard .figures{grid-template-columns:1fr;gap:11px}
-  .evidence .evidence-grid{grid-template-columns:169px minmax(0,1fr);gap:16px}
+}
+@media(max-width:790px){
+  body{--guide-offset:59px}
+  .with-guide{display:block}
+  #mobileTools{margin-bottom:12px}
 }
 @media(max-width:680px){
   main{width:calc(100% - 32px);padding-bottom:34px}
@@ -187,10 +188,10 @@ tr:last-child td{border-bottom:0}
   .axis{font-size:21px}
   figcaption{font-size:.71rem;flex-wrap:wrap}
   .legend{font-size:.72rem}
-  .figures,.feature .figures,.reading,.dashboard .market-panel,.brief .brief-body,.evidence .evidence-grid{
+  .figures,.feature .figures,.reading,.dashboard .market-panel,.brief .brief-body,.evidence .evidence-reading{
     grid-template-columns:minmax(0,1fr);gap:12px
   }
-  .brief .brief-body>.metrics,.evidence .evidence-grid>*,.evidence .evidence-grid>.contents{grid-column:auto;grid-row:auto}
+  .brief .brief-body>.metrics{grid-column:auto;grid-row:auto}
   .brief .brief-body>.figures{margin-top:12px}
   .metrics,.dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
   .metrics>div:first-child,.metrics>div:nth-child(odd){padding-left:4px;border-left:none}
@@ -199,25 +200,298 @@ tr:last-child td{border-bottom:0}
   .chapter,.feature .chapter,.dashboard .chapter,.brief .chapter{grid-template-columns:32px minmax(0,1fr);gap:7px;padding:12px 0}
   .brief .brief-top{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:11px;padding:13px}
   .brief .brief-top>div:last-child{padding-left:10px}
-  .evidence .contents{padding:8px 10px}
-  .evidence .contents ol{columns:2;column-gap:23px;font-size:.74rem}
-  .evidence .contents li{break-inside:avoid}
-  .evidence .contents a{padding:3px 0}
-  .evidence .see-sources{margin-top:4px}
 }
 @media print{
   body{--canvas:#fff;--paper:#fff;--ink:#101010;--muted:#303030;--accent:#134c3d;--rule:#bebebe;--grid:#dadada;--tint:#f2f2f2;color-scheme:light;background:#fff}
-  main{width:100%}#save{display:none}.figures,.reading,.dashboard .market-panel,.evidence .evidence-grid{grid-template-columns:1fr}
+  main{width:100%}.with-guide{display:block}.figures,.reading,.dashboard .market-panel,.evidence .evidence-reading{grid-template-columns:1fr}
   .chart,.chapter,.source-item{break-inside:avoid}
 }
-</style><script id="hub-route">if(window===top && location.origin==="https://chentaoyu.github.io" && location.pathname.startsWith("/market-daily/reports/"))location.replace("/market-daily/?report=report-9054a55590ad320c3511b454"+location.hash);</script></head><body class="feature"><main><header class="mast"><b>市场日报<span>研究文章</span></b><a href="us-china-spread-350bp-asset-repricing--gh-1.html" id="save" download="2026-12-04-us-china-spread-350bp-asset-repricing--gh-1.html">另存 HTML ↓</a></header><div class="intro"><div class="title"><div class="byline"><span>观澜研报 · gh-1</span><time datetime="2026-12-04T16:40+08:00">2026-12-04 16:40 <small>北京时间截止</small></time></div><h1>中美10年利差破350BP：美债破5%与中债1.56%下的定价分化</h1><details class="timing"><summary>数据时点</summary><p>FRED美债DGS10/DGS2截至2026-12-02；东方财富中美国债曲线截至2026-12-03日终；CFETS人民币中间价截至2026-12-04 09:15；LPR截至2026-11-20 09:00；A股收盘截至2026-12-04 15:00（均为北京时间，12月4日美盘与中债日终曲线尚未公布）</p></details></div><div class="lead">截至2026年12月3日日终，美国10年期国债收益率升至5.08%，同期中国10年期国债收益率下行至1.5578%，中美10年期名义利差走阔至352.22个基点（较11月30日扩大17.62个基点），创下显著极端分化。<details class="abstract"><summary>完整摘要</summary><p>截至2026年12月3日日终，美国10年期国债收益率升至5.08%，同期中国10年期国债收益率下行至1.5578%，中美10年期名义利差走阔至352.22个基点（较11月30日扩大17.62个基点），创下显著极端分化。核心驱动在于中美货币周期错位：美国核心PCE同比连续三个月回升至10月的3.26%，10月FOMC已有两位票委投出加息反对票，12月8—9日议息会议面临偏鹰重定价；国内LPR维持1年期3.00%、5年期以上3.50%不变，央行于12月4日加量续作8000亿元3个月买断式逆回购（净投放3000亿元）以维稳跨年流动性。值得注意的是，12月4日美元/人民币中间价仍稳于6.7050（较前日调升2个基点），并未因利差破350BP出现线性贬值，但A股内部已呈现鲜明的久期分化——12月4日创业板指大跌4.48%，中证红利仅微跌0.46%，单日跑赢4.02个百分点。不确定性与数据缺口：FRED官方美债序列最新截至12月2日，中债估值截至12月3日（12月4日日终曲线尚未公布），12月4日美盘尚未开盘且美国11月核心PCE尚未发布；若12月8—9日FOMC按兵不动或点阵图弱于市场鹰派定价，长端利差与成长股压力存在阶段性缓和可能。</p></details></div></div><section class="figures" aria-label="图表"><figure class="chart"><header><h2>中美 10 年期国债利差</h2><span>基点</span></header><ul class="legend"><li><i class="series-1" aria-hidden="true"></i>10 年期名义利差</li></ul><svg viewBox="0 0 600 226" class="plot" role="img" aria-label="中美 10 年期国债利差"><title>中美 10 年期国债利差 · 基点</title><path class="guide" d="M76 188.00h500"/><text class="axis" x="64" y="193.00" text-anchor="end">330</text><path class="guide" d="M76 154.20h500"/><text class="axis" x="64" y="159.20" text-anchor="end">335</text><path class="guide" d="M76 120.40h500"/><text class="axis" x="64" y="125.40" text-anchor="end">340</text><path class="guide" d="M76 86.60h500"/><text class="axis" x="64" y="91.60" text-anchor="end">345</text><path class="guide" d="M76 52.80h500"/><text class="axis" x="64" y="57.80" text-anchor="end">350</text><path class="guide" d="M76 19.00h500"/><text class="axis" x="64" y="24.00" text-anchor="end">355</text><text class="axis" x="76.00" y="217" text-anchor="start">11-30</text><text class="axis" x="242.67" y="217" text-anchor="middle">12-01</text><text class="axis" x="409.33" y="217" text-anchor="middle">12-02</text><text class="axis" x="576.00" y="217" text-anchor="end">12-03</text><path class="line series-1" d="M76.00 156.90 L242.67 54.56 L409.33 39.89 L576.00 37.79"/><circle class="dot series-1" cx="76.00" cy="156.90" r="3.6"><title>2026-11-30 · 10 年期名义利差 · 334.6 基点</title></circle><circle class="dot series-1" cx="242.67" cy="54.56" r="3.6"><title>2026-12-01 · 10 年期名义利差 · 349.74 基点</title></circle><circle class="dot series-1" cx="409.33" cy="39.89" r="3.6"><title>2026-12-02 · 10 年期名义利差 · 351.91 基点</title></circle><circle class="dot series-1" cx="576.00" cy="37.79" r="3.6"><title>2026-12-03 · 10 年期名义利差 · 352.22 基点</title></circle></svg><figcaption><p>同日国债曲线，按原稿日终口径。</p><div class="citations"><a href="#source-6" id="ref-6-1" data-reference aria-label="引用来源 6">[6]</a></div></figcaption><details class="chart-data"><summary>图表数据</summary><div class="table-wrap" tabindex="0" role="region" aria-label="图表数据"><table><thead><tr><th scope="col">日期 / 类别</th><th scope="col">10 年期名义利差（基点）</th></tr></thead><tbody><tr><td>2026-11-30</td><td>334.6</td></tr><tr><td>2026-12-01</td><td>349.74</td></tr><tr><td>2026-12-02</td><td>351.91</td></tr><tr><td>2026-12-03</td><td>352.22</td></tr></tbody></table></div></details></figure><figure class="chart"><header><h2>A 股主要指数当日涨跌</h2><span>%</span></header><ul class="legend"><li><i class="series-1" aria-hidden="true"></i>12 月 4 日收盘涨跌幅</li></ul><svg viewBox="0 0 600 195" class="plot" role="img" aria-label="A 股主要指数当日涨跌"><title>A 股主要指数当日涨跌 · %</title><path class="guide" d="M138.00 12V162"/><text class="axis" x="138.00" y="187" text-anchor="middle">-6</text><path class="guide" d="M283.00 12V162"/><text class="axis" x="283.00" y="187" text-anchor="middle">-4</text><path class="guide" d="M428.00 12V162"/><text class="axis" x="428.00" y="187" text-anchor="middle">-2</text><path class="zero" d="M573.00 12V162"/><text class="axis" x="573.00" y="187" text-anchor="middle">0</text><text class="axis" x="125" y="29.50" text-anchor="end">中证红利</text><rect class="bar series-1" x="539.65" y="17.50" width="33.35" height="12.00" rx="2"><title>中证红利 · 12 月 4 日收盘涨跌幅 · -0.46 %</title></rect><text class="axis" x="125" y="54.50" text-anchor="end">上证指数</text><rect class="bar series-1" x="483.10" y="42.50" width="89.90" height="12.00" rx="2"><title>上证指数 · 12 月 4 日收盘涨跌幅 · -1.24 %</title></rect><text class="axis" x="125" y="79.50" text-anchor="end">沪深300</text><rect class="bar series-1" x="476.57" y="67.50" width="96.43" height="12.00" rx="2"><title>沪深300 · 12 月 4 日收盘涨跌幅 · -1.33 %</title></rect><text class="axis" x="125" y="104.50" text-anchor="end">科创50</text><rect class="bar series-1" x="457.00" y="92.50" width="116.00" height="12.00" rx="2"><title>科创50 · 12 月 4 日收盘涨跌幅 · -1.6 %</title></rect><text class="axis" x="125" y="129.50" text-anchor="end">深证成指</text><rect class="bar series-1" x="353.33" y="117.50" width="219.67" height="12.00" rx="2"><title>深证成指 · 12 月 4 日收盘涨跌幅 · -3.03 %</title></rect><text class="axis" x="125" y="154.50" text-anchor="end">创业板指</text><rect class="bar series-1" x="248.20" y="142.50" width="324.80" height="12.00" rx="2"><title>创业板指 · 12 月 4 日收盘涨跌幅 · -4.48 %</title></rect></svg><figcaption><p>相对 12 月 3 日收盘，指数点位不复权。</p><div class="citations"><a href="#source-10" id="ref-10-1" data-reference aria-label="引用来源 10">[10]</a></div></figcaption><details class="chart-data"><summary>图表数据</summary><div class="table-wrap" tabindex="0" role="region" aria-label="图表数据"><table><thead><tr><th scope="col">日期 / 类别</th><th scope="col">12 月 4 日收盘涨跌幅（%）</th></tr></thead><tbody><tr><td>中证红利</td><td>-0.46</td></tr><tr><td>上证指数</td><td>-1.24</td></tr><tr><td>沪深300</td><td>-1.33</td></tr><tr><td>科创50</td><td>-1.6</td></tr><tr><td>深证成指</td><td>-3.03</td></tr><tr><td>创业板指</td><td>-4.48</td></tr></tbody></table></div></details></figure></section><dl class="metrics" aria-label="关键指标"><div><dt>中美10Y国债利差</dt><dd>352.22 bps</dd><small>较11月30日(334.60 bps)走阔17.62 bps</small></div><div><dt>美国10Y国债收益率</dt><dd>5.08%</dd><small>12月3日（FRED 12月2日报5.07%）</small></div><div><dt>中国10Y国债收益率</dt><dd>1.5578%</dd><small>12月3日中债估值（较11月30日下行2.62 bps）</small></div><div><dt>美元/人民币中间价</dt><dd>6.7050</dd><small>12月4日09:15（较前日调升2 bps）</small></div><div><dt>A股风格单日差（红利-创业板）</dt><dd>+4.02%</dd><small>12月4日收盘（中证红利-0.46% vs 创业板指-4.48%）</small></div></dl><div class="reading"><section class="story" id="story"><h2>正文</h2><section class="chapter" id="chapter-1"><span class="chapter-no">01</span><div><h3>利差突破350BP：三个交易日走阔近18BP的双向拉扯</h3><p>截至2026年12月3日日终，中美国债收益率曲线在短短三个交易日内完成了新一轮剧烈分化。根据东方财富中美国债收益率表并与FRED官方序列交叉核验：美国10年期国债收益率从11月30日的4.93%连续跳升至12月1日的5.06%、12月2日的5.07%及12月3日的5.08%，站稳5%整数关口上方；同期中国10年期国债中债估值则从1.5840%进一步下探至12月2日的1.5509%和12月3日的1.5578%。一升一降之间，中美10年期名义利差由11月30日的334.60个基点迅速扩大至12月3日的352.22个基点，三日累计走阔17.62个基点；短端分化同样显著，中美2年期利差达到368.77个基点（美债2Y报4.86%对比中债2Y报1.1723%）。需说明的是，FRED官方美债数据最新仅更新至12月2日，中债12月4日日终估值尚未公布，本文跨国利差均以12月3日可比日终口径测算。</p><div class="citations"><a href="#source-6" id="ref-6-2" data-reference aria-label="引用来源 6">[6]</a></div></div></section><section class="chapter" id="chapter-2"><span class="chapter-no">02</span><div><h3>美端逻辑：核心PCE三连升与FOMC内部鹰派分歧</h3><p>美债长端重返5%以上并非单纯的技术性抛压，而是对美国二次通胀黏性与美联储重回紧缩讨论的直接定价。FRED公布的美国核心PCE物价指数（PCEPILFE）显示，2026年8月、9月、10月指数分别为130.505、130.929与131.312，对应同比增速由3.05%升至3.14%再攀至3.26%，呈现连续三个月加速态势，明显偏离2%的政策目标。在10月28日结束的FOMC会议上，委员会虽以10比2维持联邦基金利率目标区间在3.75%—4.00%，但声明明确指出经济活动强劲扩张、资本开支稳健且通胀依然偏高，理事Lisa D. Cook与克利夫兰联储主席Beth M. Hammack更是直接投出反对票，主张当次即加息25个基点。随着12月8—9日附带经济预测摘要（SEP）的年内收官会议临近，美债2年期收益率自11月25日的4.61%快速上行25个基点至4.86%，反映短端已充分计入偏鹰路径。目前美国11月核心PCE尚未发布，成为议息前的关键数据缺口。</p><div class="citations"><a href="#source-5" id="ref-5-1" data-reference aria-label="引用来源 5">[5]</a></div></div></section><section class="chapter" id="chapter-3"><span class="chapter-no">03</span><div><h3>中端逻辑：LPR按兵不动，买断式逆回购承担“量宽”主力</h3><p>面对外部美债收益率破5%的约束，中国货币政策并未采取激进降息以刺激短端，而是呈现出“价格稳锚、数量发力”的清晰分工。中国外汇交易中心数据显示，2026年11月20日最新一期1年期LPR报3.00%、5年期以上LPR报3.50%，已连续多月保持不动。与此同时，央行选择通过中短期数量型工具精准平抑跨年与政府债发行扰动：据新华网12月3日报道，央行公告于12月4日开展8000亿元3个月（91天）买断式逆回购操作，采用固定数量、利率招标、多重价位中标方式；对照12月5000亿元的到期规模，实现净投放3000亿元。充裕的银行间流动性预期叠加年末机构配置需求，将中债10年期收益率压制在1.55%—1.58%的低位区间，30年期国债收益率亦回落至2.0411%（12月3日）。</p><div class="citations"><a href="#source-9" id="ref-9-1" data-reference aria-label="引用来源 9">[9]</a></div></div></section><section class="chapter" id="chapter-4"><span class="chapter-no">04</span><div><h3>汇率背离：352BP倒挂下人民币中间价为何稳于6.7050</h3><p>传统利率平价框架往往线性外推“中美利差走阔必致人民币承压”，但当前汇率表现出现了显著背离。中国外汇交易中心12月4日09:15公布的数据显示，美元/人民币中间价报6.7050，不仅未随12月1—3日美债破5%而走贬，反而较前一交易日小幅调升2个基点。结合FRED历史汇率参考，11月下旬美元/人民币即在6.66—6.68区间窄幅运行。这一现象提示两点：其一，当利差倒挂已处于300BP以上的深水区后，边际再扩大15—20BP对结售汇行为与中间价逆周期调节的边际冲击显著钝化，汇率定价更多受贸易顺差结汇节奏与预期管理主导；其二，只要人民币汇率不出现无序贬值，外部美债上行对国内债市和央行数量型投放的硬约束就会相对可控（需说明：因缺乏免鉴权官方静态离岸CNH实时序列，本文汇率口径严格以CFETS官方中间价为准）。</p><div class="citations"><a href="#source-7" id="ref-7-1" data-reference aria-label="引用来源 7">[7]</a></div></div></section><section class="chapter" id="chapter-5"><span class="chapter-no">05</span><div><h3>A股映射：2万亿成交下的剧烈久期重定价</h3><p>尽管汇率表现平稳，但“美债破5% + 中债1.56%”的利率组合仍在12月4日A股盘面上触发了教科书式的久期重定价。当日沪深两市合计成交20,232.61亿元（沪市9,341.60亿元、深市10,891.00亿元），维持2万亿元以上的高换手，但指数结构极度分化：上证指数收报3,618.69点（-1.24%），沪深300收报4,005.79点（-1.33%），科创50收报1,361.08点（-1.60%），而高估值、长久期属性更强的深证成指大跌3.03%至10,701.06点，创业板指重挫4.48%至2,354.09点；反观以国内低无风险利率为估值锚的高股息防御板块，中证红利指数仅微跌0.46%至5,432.61点，单日跑赢创业板指高达4.02个百分点。这表明在12月8—9日FOMC靴子落地前，全球无风险贴现率上行优先挤压高弹性成长资产估值，而国内1.56%的长债收益率继续为高股息现金流资产提供相对底部支撑。</p><div class="citations"><a href="#source-10" id="ref-10-2" data-reference aria-label="引用来源 10">[10]</a></div></div></section></section><aside class="signals"><h2>判断与验证</h2><ul><li><h3>情景一（鹰派落地与利差高位钝化）</h3><p>若2026年12月8—9日FOMC宣布加息25BP至4.00%—4.25%且点阵图暗示2027年仍有加息空间，美债10Y有效站稳5.15%上方，同时中债10Y维持1.50%—1.60%，中美10Y利差将上探360—370BP；若届时中证红利相对创业板指在5个交易日内继续走强且美元/人民币中间价守住6.75以内，则“内稳外紧下的红利占优”逻辑得到强化。</p></li><li><h3>情景二（意外按兵不动与成长反抽）</h3><p>若12月8—9日FOMC维持3.75%—4.00%不变，或经济预测摘要下调通胀路径导致美债10Y跌破4.90%且中美10Y利差收窄至330BP以下，长久期贴现率压力将快速释放，创业板指与科创50有望在2万亿元量能配合下修复相对中证红利的超额跌幅。</p></li><li><h3>情景三（汇率防线承压与国内宽货币受阻）</h3><p>若美元/人民币中间价连续多个交易日显著调贬并突破6.78—6.80区间，同时国内央行公开市场转为净回笼、中债10Y反弹突破1.70%，则需警惕“汇率稳态”假设失效，国内无风险利率下行对红利资产的支撑将同步弱化。</p></li></ul></aside></div><section id="references"><h2>引用来源与数据</h2><details class="source-item" id="source-1"><summary><span>[1] 美联储 2026年10月28日 FOMC 政策声明</span><small>www.federalreserve.gov</small></summary><div class="source-body"><p>美联储2026年10月28日FOMC正式声明：以10比2票数维持联邦基金利率目标区间在3.75%—4.00%，声明指出经济强劲扩张、通胀仍处高位；Lisa D. Cook与Beth M. Hammack投反对票，主张当次加息25个基点。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">项目</th><th scope="col">核实值</th></tr></thead><tbody><tr><td>目标利率区间</td><td>3.75%—4.00%</td></tr><tr><td>表决结果</td><td>10赞成 / 2反对（主张加息25bps）</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-2"><summary><span>[2] 美联储 2026年 FOMC 会议日程表</span><small>www.federalreserve.gov</small></summary><div class="source-body"><p>美联储官网2026年FOMC议息日程：全年最后一次议息会议定于2026年12月8—9日举行，并附带经济预测摘要（SEP/点阵图）。</p><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-3"><summary><span>[3] FRED：美国10年期国债收益率（DGS10）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方DGS10（美国10年期国债固定期限收益率，日频，单位%，截至2026-12-02；12月3—4日尚未在FRED更新）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">美国10Y收益率(%)</th></tr></thead><tbody><tr><td>2026-11-25</td><td>4.85</td></tr><tr><td>2026-11-30</td><td>4.93</td></tr><tr><td>2026-12-01</td><td>5.06</td></tr><tr><td>2026-12-02</td><td>5.07</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://fred.stlouisfed.org/series/DGS10" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-4"><summary><span>[4] FRED：美国2年期国债收益率（DGS2）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方DGS2（美国2年期国债固定期限收益率，日频，单位%，截至2026-12-02）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">美国2Y收益率(%)</th></tr></thead><tbody><tr><td>2026-11-25</td><td>4.61</td></tr><tr><td>2026-11-30</td><td>4.74</td></tr><tr><td>2026-12-01</td><td>4.84</td></tr><tr><td>2026-12-02</td><td>4.86</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://fred.stlouisfed.org/series/DGS2" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-5"><summary><span>[5] FRED：美国核心PCE物价指数（PCEPILFE）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方PCEPILFE（剔除食品与能源的美国核心PCE物价指数，季调月频，2017=100，截至2026年10月；同比按指数当月除以去年同月减1计算，11月数据尚未公布）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">月份</th><th scope="col">当期指数</th><th scope="col">去年同月</th><th scope="col">计算同比(%)</th></tr></thead><tbody><tr><td>2026-08</td><td>130.505</td><td>126.646</td><td>+3.05%</td></tr><tr><td>2026-09</td><td>130.929</td><td>126.940</td><td>+3.14%</td></tr><tr><td>2026-10</td><td>131.312</td><td>127.165</td><td>+3.26%</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-5-1">↑ 返回引用处</a><a href="https://fred.stlouisfed.org/series/PCEPILFE" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-6"><summary><span>[6] 东方财富数据中心：中美国债收益率曲线表</span><small>data.eastmoney.com</small></summary><div class="source-body"><p>东方财富中美国债收益率曲线表（RPTA_WEB_TREASURYYIELD，单位%，截至2026-12-03日终；美债12月2日数据与FRED完全一致，12月4日中债日终估值尚未发布）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">中债2Y(%)</th><th scope="col">中债10Y(%)</th><th scope="col">美债2Y(%)</th><th scope="col">美债10Y(%)</th><th scope="col">中美10Y利差(bps)</th></tr></thead><tbody><tr><td>2026-11-30</td><td>1.2021</td><td>1.5840</td><td>4.74</td><td>4.93</td><td>334.60</td></tr><tr><td>2026-12-01</td><td>1.1760</td><td>1.5626</td><td>4.84</td><td>5.06</td><td>349.74</td></tr><tr><td>2026-12-02</td><td>1.1688</td><td>1.5509</td><td>4.86</td><td>5.07</td><td>351.91</td></tr><tr><td>2026-12-03</td><td>1.1723</td><td>1.5578</td><td>4.86</td><td>5.08</td><td>352.22</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-6-1">↑ 返回引用处</a><a href="https://data.eastmoney.com/cjsj/zgzs.html" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-7"><summary><span>[7] 中国外汇交易中心：2026年12月4日人民币汇率中间价</span><small>www.chinamoney.com.cn</small></summary><div class="source-body"><p>中国外汇交易中心官方人民币汇率中间价JSON接口，发布时间2026-12-04 09:15（北京时间）；美元/人民币中间价报6.7050，较前一交易日调升2.00个基点（即人民币小幅走强）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">货币对</th><th scope="col">2026-12-04中间价</th><th scope="col">较前日变动</th></tr></thead><tbody><tr><td>USD/CNY</td><td>6.7050</td><td>调升2.00 bps</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-7-1">↑ 返回引用处</a><a href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-8"><summary><span>[8] 中国外汇交易中心：2026年11月20日LPR报价</span><small>www.chinamoney.com.cn</small></summary><div class="source-body"><p>中国外汇交易中心官方LPR接口，最新报价日期2026-11-20 09:00（北京时间），1年期3.00%、5年期以上3.50%，与9月、10月持平。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">期限</th><th scope="col">2026-11-20报价(%)</th></tr></thead><tbody><tr><td>1年期LPR</td><td>3.00</td></tr><tr><td>5年期以上LPR</td><td>3.50</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/currency/bk-lpr.json" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-9"><summary><span>[9] 新华网：央行将开展8000亿元买断式逆回购操作（2026年12月3日）</span><small>www.news.cn</small></summary><div class="source-body"><p>新华网2026年12月3日报道中国人民银行公告：为保持银行体系流动性充裕，2026年12月4日以固定数量、利率招标、多重价位中标方式开展8000亿元3个月（91天）买断式逆回购操作；对比12月5000亿元到期量，实现净投放3000亿元。</p><nav><a class="return-ref" href="#ref-9-1">↑ 返回引用处</a><a href="https://www.news.cn/fortune/20261203/f2a16a29da2f4b7f92f119e75c598cc2/c.html" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-10"><summary><span>[10] 东方财富行情接口：2026年12月4日A股主要指数收盘数据</span><small>push2.eastmoney.com</small></summary><div class="source-body"><p>东方财富A股指数2026-12-04 15:00（北京时间）收盘行情快照，不复权点位口径，涨跌幅相对12月3日收盘，成交额单位为亿元。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">指数名称</th><th scope="col">代码</th><th scope="col">收盘点位</th><th scope="col">涨跌幅(%)</th><th scope="col">成交额(亿元)</th></tr></thead><tbody><tr><td>上证指数</td><td>000001</td><td>3618.69</td><td>-1.24</td><td>9341.60</td></tr><tr><td>深证成指</td><td>399001</td><td>10701.06</td><td>-3.03</td><td>10891.00</td></tr><tr><td>沪深300</td><td>000300</td><td>4005.79</td><td>-1.33</td><td>5302.02</td></tr><tr><td>创业板指</td><td>399006</td><td>2354.09</td><td>-4.48</td><td>5240.89</td></tr><tr><td>科创50</td><td>000688</td><td>1361.08</td><td>-1.60</td><td>1257.07</td></tr><tr><td>中证红利</td><td>000922</td><td>5432.61</td><td>-0.46</td><td>642.19</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-10-1">↑ 返回引用处</a><a href="https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&amp;secids=1.000001,0.399001,1.000300,0.399006,1.000688,1.000922&amp;fields=f12,f14,f2,f3,f4,f6,f18" rel="noreferrer">查看原文 ↗</a></nav></div></details></section></main><script>
+
+[hidden]{display:none!important}
+:is(#guide,#panel,#mobileTools) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:is(#guide,#panel,#mobileTools) button:disabled{cursor:default;color:var(--muted)}
+:is(#guide,#panel) a{text-decoration:none}
+:is(#guide,#panel,#mobileTools) :is(a,button):focus{outline:none}
+:is(#guide,#panel,#mobileTools) :is(a,button):focus-visible{text-decoration:underline;text-underline-offset:.18em}
+html:not(.guide-ready) #side{display:none}
+#side{position:sticky;top:24px}
+#guide{display:flex;flex-direction:column;max-height:calc(100dvh - 46px);font-size:14px}
+#guide>div:first-child,#guide>div:last-child{border-top:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none;padding:7px 0;color:var(--muted);font-size:13px}
+#guide>div:last-child{border-top:1px solid var(--rule);margin-top:8px}
+#guide>div:first-child b{font:bold 18px var(--serif);color:var(--ink)}
+#guide>div>button{min-height:32px;font-weight:640}
+#rail{overflow:auto;scrollbar-width:thin}
+.navrow{display:flex;border-bottom:1px solid var(--guide-divider,#e7e4dc)}
+.navrow:has([aria-expanded=true]){border-color:transparent}
+.chapterLink{display:flex;align-items:center;flex:1;gap:8px;min-width:0;min-height:41px;padding:6px 7px;color:var(--ink);font-weight:580;font-size:14px;overflow-wrap:anywhere}
+.chapterLink small{min-width:22px;text-align:center;color:var(--muted);font-weight:520}
+#guide .chapterLink{padding-inline:0}
+#guide .chapterLink small{order:1;margin-left:auto;flex:none}
+#guide .chapterLink:only-child{padding-right:38px}
+.navrow button{width:38px;flex:none}
+.navrow i{display:inline-block;font:700 19px system-ui;color:var(--muted);transition:transform .17s}
+.navrow [aria-expanded=true] i{transform:rotate(90deg)}
+.subnav{border-left:1px solid var(--rule);margin:2px 0 8px 16px;padding-left:22px;animation:branch .18s ease-out}
+.subnav a{display:flex;align-items:center;min-height:33px;color:var(--muted);font-size:13px;position:relative}
+.subnav a:before{content:"";position:absolute;left:-22px;width:9px;border-top:1px solid var(--rule)}
+#guide [aria-current=true],#panel [aria-current=true],#guide [aria-current=true] small{color:var(--red,var(--accent));font-weight:740}
+.subnav a[aria-current=true]:before{width:16px;border-top:2px solid var(--red,var(--accent))}
+@media(hover:hover){#rail :is(button,a):hover,#panel .chapterLink:hover{background:var(--guide-hover,#eeeae1);text-decoration:none}}
+@keyframes branch{from{opacity:.4}}
+html:has(#panel[open]){overflow:hidden;scrollbar-gutter:var(--gutter,auto)}
+#panel{background:var(--paper);border:1px solid var(--rule);color:var(--ink);padding:0;width:min(420px,94vw);max-height:92dvh;border-radius:12px;box-shadow:0 18px 58px #17283a33}
+#panel::backdrop{background:#182d4066}
+#panel[open]{animation:branch .16s ease-out}
+#panel>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:5px 16px;background:var(--guide-heading,#efede5)}
+#panel>div:first-child button{font-size:24px;width:38px;min-height:37px}
+#panel:has(.art){width:96vw}
+#box{max-height:calc(92dvh - 50px);padding:15px 18px;overflow:auto}
+#box:has(.art){padding:0}
+#box #guide{max-height:calc(92dvh - 88px)}
+#box #guide>div:first-child{display:none}
+
+#panel.guide-drawer{
+  inset:0 auto 0 0;
+  margin:0;
+  width:min(360px,calc(100vw - 44px));
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  border-width:0 1px 0 0;
+  border-radius:0;
+  overflow:hidden;
+  box-shadow:10px 0 38px #17283a26;
+}
+#panel.guide-drawer[open]{
+  display:flex;
+  flex-direction:column;
+  animation:guide-in .24s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes guide-in{from{transform:translateX(-100%)}}
+#panel.guide-drawer>div:first-child{
+  flex:none;
+  padding-block-start:max(5px,env(safe-area-inset-top));
+  padding-inline-start:max(16px,env(safe-area-inset-left));
+}
+#panel.guide-drawer>div:first-child button{width:44px;min-height:44px}
+#panel.guide-drawer #box{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  max-height:none;
+  padding-block-end:max(15px,env(safe-area-inset-bottom));
+  padding-inline-start:max(18px,env(safe-area-inset-left));
+  overscroll-behavior:contain;
+}
+#panel.guide-drawer #guide{flex:1;min-height:0;max-height:none}
+#panel.guide-drawer #rail{flex:1;overscroll-behavior:contain}
+#box :is(p,.stamp){font-size:15px;margin:5px 0 13px}
+#mobileTools{display:none}
+@media(max-width:790px){
+ .guide-ready #side{display:none}
+ .guide-ready #mobileTools{display:flex;position:sticky;top:0;z-index:12;background:var(--paper);box-shadow:0 3px 12px #12233211;border-bottom:1px solid var(--rule);padding:0 var(--inset,0px);gap:12px}
+ #mobileTools button{min-height:43px;font-size:14px;font-weight:670}
+ #mobileTools button:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+ #mobileTools button:last-child{font-size:22px;padding:0 5px}
+ #guide .subnav a{min-height:37px}
+}
+@media(prefers-reduced-motion:reduce){#panel[open],#panel.guide-drawer[open],.subnav{animation:none}.navrow i{transition:none}}
+@media print{#side,#panel,#mobileTools{display:none!important}}
+</style><script id="hub-route">if(window===top && location.origin==="https://chentaoyu.github.io" && location.pathname.startsWith("/market-daily/reports/"))location.replace("/market-daily/?report=report-9054a55590ad320c3511b454"+location.hash);</script></head><body class="feature"><main><header class="mast"><b>市场日报<span>研究文章</span></b></header><div class="intro" id="article-overview"><div class="title"><div class="byline"><span>观澜研报 · gh-1</span><time datetime="2026-12-04T16:40+08:00">2026-12-04 16:40 <small>北京时间截止</small></time></div><h1>中美10年利差破350BP：美债破5%与中债1.56%下的定价分化</h1><details class="timing"><summary>数据时点</summary><p>FRED美债DGS10/DGS2截至2026-12-02；东方财富中美国债曲线截至2026-12-03日终；CFETS人民币中间价截至2026-12-04 09:15；LPR截至2026-11-20 09:00；A股收盘截至2026-12-04 15:00（均为北京时间，12月4日美盘与中债日终曲线尚未公布）</p></details></div><div class="lead">截至2026年12月3日日终，美国10年期国债收益率升至5.08%，同期中国10年期国债收益率下行至1.5578%，中美10年期名义利差走阔至352.22个基点（较11月30日扩大17.62个基点），创下显著极端分化。<details class="abstract"><summary>完整摘要</summary><p>截至2026年12月3日日终，美国10年期国债收益率升至5.08%，同期中国10年期国债收益率下行至1.5578%，中美10年期名义利差走阔至352.22个基点（较11月30日扩大17.62个基点），创下显著极端分化。核心驱动在于中美货币周期错位：美国核心PCE同比连续三个月回升至10月的3.26%，10月FOMC已有两位票委投出加息反对票，12月8—9日议息会议面临偏鹰重定价；国内LPR维持1年期3.00%、5年期以上3.50%不变，央行于12月4日加量续作8000亿元3个月买断式逆回购（净投放3000亿元）以维稳跨年流动性。值得注意的是，12月4日美元/人民币中间价仍稳于6.7050（较前日调升2个基点），并未因利差破350BP出现线性贬值，但A股内部已呈现鲜明的久期分化——12月4日创业板指大跌4.48%，中证红利仅微跌0.46%，单日跑赢4.02个百分点。不确定性与数据缺口：FRED官方美债序列最新截至12月2日，中债估值截至12月3日（12月4日日终曲线尚未公布），12月4日美盘尚未开盘且美国11月核心PCE尚未发布；若12月8—9日FOMC按兵不动或点阵图弱于市场鹰派定价，长端利差与成长股压力存在阶段性缓和可能。</p></details></div></div><div id="mobileTools"><button type="button" data-tool="guide" aria-haspopup="dialog" aria-expanded="false">论证导读</button><button type="button" data-tool="back" disabled>↶ 原处</button><button type="button" data-tool="next" aria-label="下一章">↓</button></div><div class="with-guide"><aside id="side"><nav id="guide" aria-label="论证导读"><div><b>论证导读</b><button type="button" data-tool="all" aria-haspopup="dialog" aria-expanded="false">全篇</button></div><div id="rail"></div><div><button type="button" data-tool="back" disabled>↶ 返回原处</button><span id="percent"></span></div></nav></aside><article><section class="figures" id="article-charts" aria-label="图表"><figure class="chart" id="article-chart-1"><header><h2>中美 10 年期国债利差</h2><span>基点</span></header><ul class="legend"><li><i class="series-1" aria-hidden="true"></i>10 年期名义利差</li></ul><svg viewBox="0 0 600 226" class="plot" role="img" aria-label="中美 10 年期国债利差"><title>中美 10 年期国债利差 · 基点</title><path class="guide" d="M76 188.00h500"/><text class="axis" x="64" y="193.00" text-anchor="end">330</text><path class="guide" d="M76 154.20h500"/><text class="axis" x="64" y="159.20" text-anchor="end">335</text><path class="guide" d="M76 120.40h500"/><text class="axis" x="64" y="125.40" text-anchor="end">340</text><path class="guide" d="M76 86.60h500"/><text class="axis" x="64" y="91.60" text-anchor="end">345</text><path class="guide" d="M76 52.80h500"/><text class="axis" x="64" y="57.80" text-anchor="end">350</text><path class="guide" d="M76 19.00h500"/><text class="axis" x="64" y="24.00" text-anchor="end">355</text><text class="axis" x="76.00" y="217" text-anchor="start">11-30</text><text class="axis" x="242.67" y="217" text-anchor="middle">12-01</text><text class="axis" x="409.33" y="217" text-anchor="middle">12-02</text><text class="axis" x="576.00" y="217" text-anchor="end">12-03</text><path class="line series-1" d="M76.00 156.90 L242.67 54.56 L409.33 39.89 L576.00 37.79"/><circle class="dot series-1" cx="76.00" cy="156.90" r="3.6"><title>2026-11-30 · 10 年期名义利差 · 334.6 基点</title></circle><circle class="dot series-1" cx="242.67" cy="54.56" r="3.6"><title>2026-12-01 · 10 年期名义利差 · 349.74 基点</title></circle><circle class="dot series-1" cx="409.33" cy="39.89" r="3.6"><title>2026-12-02 · 10 年期名义利差 · 351.91 基点</title></circle><circle class="dot series-1" cx="576.00" cy="37.79" r="3.6"><title>2026-12-03 · 10 年期名义利差 · 352.22 基点</title></circle></svg><figcaption><p>同日国债曲线，按原稿日终口径。</p><div class="citations"><a href="#source-6" id="ref-6-1" data-reference aria-label="引用来源 6">[6]</a></div></figcaption><details class="chart-data"><summary>图表数据</summary><div class="table-wrap" tabindex="0" role="region" aria-label="图表数据"><table><thead><tr><th scope="col">日期 / 类别</th><th scope="col">10 年期名义利差（基点）</th></tr></thead><tbody><tr><td>2026-11-30</td><td>334.6</td></tr><tr><td>2026-12-01</td><td>349.74</td></tr><tr><td>2026-12-02</td><td>351.91</td></tr><tr><td>2026-12-03</td><td>352.22</td></tr></tbody></table></div></details></figure><figure class="chart" id="article-chart-2"><header><h2>A 股主要指数当日涨跌</h2><span>%</span></header><ul class="legend"><li><i class="series-1" aria-hidden="true"></i>12 月 4 日收盘涨跌幅</li></ul><svg viewBox="0 0 600 195" class="plot" role="img" aria-label="A 股主要指数当日涨跌"><title>A 股主要指数当日涨跌 · %</title><path class="guide" d="M138.00 12V162"/><text class="axis" x="138.00" y="187" text-anchor="middle">-6</text><path class="guide" d="M283.00 12V162"/><text class="axis" x="283.00" y="187" text-anchor="middle">-4</text><path class="guide" d="M428.00 12V162"/><text class="axis" x="428.00" y="187" text-anchor="middle">-2</text><path class="zero" d="M573.00 12V162"/><text class="axis" x="573.00" y="187" text-anchor="middle">0</text><text class="axis" x="125" y="29.50" text-anchor="end">中证红利</text><rect class="bar series-1" x="539.65" y="17.50" width="33.35" height="12.00" rx="2"><title>中证红利 · 12 月 4 日收盘涨跌幅 · -0.46 %</title></rect><text class="axis" x="125" y="54.50" text-anchor="end">上证指数</text><rect class="bar series-1" x="483.10" y="42.50" width="89.90" height="12.00" rx="2"><title>上证指数 · 12 月 4 日收盘涨跌幅 · -1.24 %</title></rect><text class="axis" x="125" y="79.50" text-anchor="end">沪深300</text><rect class="bar series-1" x="476.57" y="67.50" width="96.43" height="12.00" rx="2"><title>沪深300 · 12 月 4 日收盘涨跌幅 · -1.33 %</title></rect><text class="axis" x="125" y="104.50" text-anchor="end">科创50</text><rect class="bar series-1" x="457.00" y="92.50" width="116.00" height="12.00" rx="2"><title>科创50 · 12 月 4 日收盘涨跌幅 · -1.6 %</title></rect><text class="axis" x="125" y="129.50" text-anchor="end">深证成指</text><rect class="bar series-1" x="353.33" y="117.50" width="219.67" height="12.00" rx="2"><title>深证成指 · 12 月 4 日收盘涨跌幅 · -3.03 %</title></rect><text class="axis" x="125" y="154.50" text-anchor="end">创业板指</text><rect class="bar series-1" x="248.20" y="142.50" width="324.80" height="12.00" rx="2"><title>创业板指 · 12 月 4 日收盘涨跌幅 · -4.48 %</title></rect></svg><figcaption><p>相对 12 月 3 日收盘，指数点位不复权。</p><div class="citations"><a href="#source-10" id="ref-10-1" data-reference aria-label="引用来源 10">[10]</a></div></figcaption><details class="chart-data"><summary>图表数据</summary><div class="table-wrap" tabindex="0" role="region" aria-label="图表数据"><table><thead><tr><th scope="col">日期 / 类别</th><th scope="col">12 月 4 日收盘涨跌幅（%）</th></tr></thead><tbody><tr><td>中证红利</td><td>-0.46</td></tr><tr><td>上证指数</td><td>-1.24</td></tr><tr><td>沪深300</td><td>-1.33</td></tr><tr><td>科创50</td><td>-1.6</td></tr><tr><td>深证成指</td><td>-3.03</td></tr><tr><td>创业板指</td><td>-4.48</td></tr></tbody></table></div></details></figure></section><dl class="metrics" id="article-metrics" aria-label="关键指标"><div><dt>中美10Y国债利差</dt><dd>352.22 bps</dd><small>较11月30日(334.60 bps)走阔17.62 bps</small></div><div><dt>美国10Y国债收益率</dt><dd>5.08%</dd><small>12月3日（FRED 12月2日报5.07%）</small></div><div><dt>中国10Y国债收益率</dt><dd>1.5578%</dd><small>12月3日中债估值（较11月30日下行2.62 bps）</small></div><div><dt>美元/人民币中间价</dt><dd>6.7050</dd><small>12月4日09:15（较前日调升2 bps）</small></div><div><dt>A股风格单日差（红利-创业板）</dt><dd>+4.02%</dd><small>12月4日收盘（中证红利-0.46% vs 创业板指-4.48%）</small></div></dl><div class="reading"><section class="story" id="story"><h2>正文</h2><section class="chapter" id="chapter-1"><span class="chapter-no">01</span><div><h3>利差突破350BP：三个交易日走阔近18BP的双向拉扯</h3><p>截至2026年12月3日日终，中美国债收益率曲线在短短三个交易日内完成了新一轮剧烈分化。根据东方财富中美国债收益率表并与FRED官方序列交叉核验：美国10年期国债收益率从11月30日的4.93%连续跳升至12月1日的5.06%、12月2日的5.07%及12月3日的5.08%，站稳5%整数关口上方；同期中国10年期国债中债估值则从1.5840%进一步下探至12月2日的1.5509%和12月3日的1.5578%。一升一降之间，中美10年期名义利差由11月30日的334.60个基点迅速扩大至12月3日的352.22个基点，三日累计走阔17.62个基点；短端分化同样显著，中美2年期利差达到368.77个基点（美债2Y报4.86%对比中债2Y报1.1723%）。需说明的是，FRED官方美债数据最新仅更新至12月2日，中债12月4日日终估值尚未公布，本文跨国利差均以12月3日可比日终口径测算。</p><div class="citations"><a href="#source-6" id="ref-6-2" data-reference aria-label="引用来源 6">[6]</a></div></div></section><section class="chapter" id="chapter-2"><span class="chapter-no">02</span><div><h3>美端逻辑：核心PCE三连升与FOMC内部鹰派分歧</h3><p>美债长端重返5%以上并非单纯的技术性抛压，而是对美国二次通胀黏性与美联储重回紧缩讨论的直接定价。FRED公布的美国核心PCE物价指数（PCEPILFE）显示，2026年8月、9月、10月指数分别为130.505、130.929与131.312，对应同比增速由3.05%升至3.14%再攀至3.26%，呈现连续三个月加速态势，明显偏离2%的政策目标。在10月28日结束的FOMC会议上，委员会虽以10比2维持联邦基金利率目标区间在3.75%—4.00%，但声明明确指出经济活动强劲扩张、资本开支稳健且通胀依然偏高，理事Lisa D. Cook与克利夫兰联储主席Beth M. Hammack更是直接投出反对票，主张当次即加息25个基点。随着12月8—9日附带经济预测摘要（SEP）的年内收官会议临近，美债2年期收益率自11月25日的4.61%快速上行25个基点至4.86%，反映短端已充分计入偏鹰路径。目前美国11月核心PCE尚未发布，成为议息前的关键数据缺口。</p><div class="citations"><a href="#source-5" id="ref-5-1" data-reference aria-label="引用来源 5">[5]</a></div></div></section><section class="chapter" id="chapter-3"><span class="chapter-no">03</span><div><h3>中端逻辑：LPR按兵不动，买断式逆回购承担“量宽”主力</h3><p>面对外部美债收益率破5%的约束，中国货币政策并未采取激进降息以刺激短端，而是呈现出“价格稳锚、数量发力”的清晰分工。中国外汇交易中心数据显示，2026年11月20日最新一期1年期LPR报3.00%、5年期以上LPR报3.50%，已连续多月保持不动。与此同时，央行选择通过中短期数量型工具精准平抑跨年与政府债发行扰动：据新华网12月3日报道，央行公告于12月4日开展8000亿元3个月（91天）买断式逆回购操作，采用固定数量、利率招标、多重价位中标方式；对照12月5000亿元的到期规模，实现净投放3000亿元。充裕的银行间流动性预期叠加年末机构配置需求，将中债10年期收益率压制在1.55%—1.58%的低位区间，30年期国债收益率亦回落至2.0411%（12月3日）。</p><div class="citations"><a href="#source-9" id="ref-9-1" data-reference aria-label="引用来源 9">[9]</a></div></div></section><section class="chapter" id="chapter-4"><span class="chapter-no">04</span><div><h3>汇率背离：352BP倒挂下人民币中间价为何稳于6.7050</h3><p>传统利率平价框架往往线性外推“中美利差走阔必致人民币承压”，但当前汇率表现出现了显著背离。中国外汇交易中心12月4日09:15公布的数据显示，美元/人民币中间价报6.7050，不仅未随12月1—3日美债破5%而走贬，反而较前一交易日小幅调升2个基点。结合FRED历史汇率参考，11月下旬美元/人民币即在6.66—6.68区间窄幅运行。这一现象提示两点：其一，当利差倒挂已处于300BP以上的深水区后，边际再扩大15—20BP对结售汇行为与中间价逆周期调节的边际冲击显著钝化，汇率定价更多受贸易顺差结汇节奏与预期管理主导；其二，只要人民币汇率不出现无序贬值，外部美债上行对国内债市和央行数量型投放的硬约束就会相对可控（需说明：因缺乏免鉴权官方静态离岸CNH实时序列，本文汇率口径严格以CFETS官方中间价为准）。</p><div class="citations"><a href="#source-7" id="ref-7-1" data-reference aria-label="引用来源 7">[7]</a></div></div></section><section class="chapter" id="chapter-5"><span class="chapter-no">05</span><div><h3>A股映射：2万亿成交下的剧烈久期重定价</h3><p>尽管汇率表现平稳，但“美债破5% + 中债1.56%”的利率组合仍在12月4日A股盘面上触发了教科书式的久期重定价。当日沪深两市合计成交20,232.61亿元（沪市9,341.60亿元、深市10,891.00亿元），维持2万亿元以上的高换手，但指数结构极度分化：上证指数收报3,618.69点（-1.24%），沪深300收报4,005.79点（-1.33%），科创50收报1,361.08点（-1.60%），而高估值、长久期属性更强的深证成指大跌3.03%至10,701.06点，创业板指重挫4.48%至2,354.09点；反观以国内低无风险利率为估值锚的高股息防御板块，中证红利指数仅微跌0.46%至5,432.61点，单日跑赢创业板指高达4.02个百分点。这表明在12月8—9日FOMC靴子落地前，全球无风险贴现率上行优先挤压高弹性成长资产估值，而国内1.56%的长债收益率继续为高股息现金流资产提供相对底部支撑。</p><div class="citations"><a href="#source-10" id="ref-10-2" data-reference aria-label="引用来源 10">[10]</a></div></div></section></section><aside class="signals" id="article-signals"><h2>判断与验证</h2><ul><li><h3>情景一（鹰派落地与利差高位钝化）</h3><p>若2026年12月8—9日FOMC宣布加息25BP至4.00%—4.25%且点阵图暗示2027年仍有加息空间，美债10Y有效站稳5.15%上方，同时中债10Y维持1.50%—1.60%，中美10Y利差将上探360—370BP；若届时中证红利相对创业板指在5个交易日内继续走强且美元/人民币中间价守住6.75以内，则“内稳外紧下的红利占优”逻辑得到强化。</p></li><li><h3>情景二（意外按兵不动与成长反抽）</h3><p>若12月8—9日FOMC维持3.75%—4.00%不变，或经济预测摘要下调通胀路径导致美债10Y跌破4.90%且中美10Y利差收窄至330BP以下，长久期贴现率压力将快速释放，创业板指与科创50有望在2万亿元量能配合下修复相对中证红利的超额跌幅。</p></li><li><h3>情景三（汇率防线承压与国内宽货币受阻）</h3><p>若美元/人民币中间价连续多个交易日显著调贬并突破6.78—6.80区间，同时国内央行公开市场转为净回笼、中债10Y反弹突破1.70%，则需警惕“汇率稳态”假设失效，国内无风险利率下行对红利资产的支撑将同步弱化。</p></li></ul></aside></div><section id="references"><h2>引用来源与数据</h2><details class="source-item" id="source-1"><summary><span>[1] 美联储 2026年10月28日 FOMC 政策声明</span><small>www.federalreserve.gov</small></summary><div class="source-body"><p>美联储2026年10月28日FOMC正式声明：以10比2票数维持联邦基金利率目标区间在3.75%—4.00%，声明指出经济强劲扩张、通胀仍处高位；Lisa D. Cook与Beth M. Hammack投反对票，主张当次加息25个基点。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">项目</th><th scope="col">核实值</th></tr></thead><tbody><tr><td>目标利率区间</td><td>3.75%—4.00%</td></tr><tr><td>表决结果</td><td>10赞成 / 2反对（主张加息25bps）</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-2"><summary><span>[2] 美联储 2026年 FOMC 会议日程表</span><small>www.federalreserve.gov</small></summary><div class="source-body"><p>美联储官网2026年FOMC议息日程：全年最后一次议息会议定于2026年12月8—9日举行，并附带经济预测摘要（SEP/点阵图）。</p><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-3"><summary><span>[3] FRED：美国10年期国债收益率（DGS10）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方DGS10（美国10年期国债固定期限收益率，日频，单位%，截至2026-12-02；12月3—4日尚未在FRED更新）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">美国10Y收益率(%)</th></tr></thead><tbody><tr><td>2026-11-25</td><td>4.85</td></tr><tr><td>2026-11-30</td><td>4.93</td></tr><tr><td>2026-12-01</td><td>5.06</td></tr><tr><td>2026-12-02</td><td>5.07</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://fred.stlouisfed.org/series/DGS10" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-4"><summary><span>[4] FRED：美国2年期国债收益率（DGS2）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方DGS2（美国2年期国债固定期限收益率，日频，单位%，截至2026-12-02）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">美国2Y收益率(%)</th></tr></thead><tbody><tr><td>2026-11-25</td><td>4.61</td></tr><tr><td>2026-11-30</td><td>4.74</td></tr><tr><td>2026-12-01</td><td>4.84</td></tr><tr><td>2026-12-02</td><td>4.86</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://fred.stlouisfed.org/series/DGS2" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-5"><summary><span>[5] FRED：美国核心PCE物价指数（PCEPILFE）</span><small>fred.stlouisfed.org</small></summary><div class="source-body"><p>FRED官方PCEPILFE（剔除食品与能源的美国核心PCE物价指数，季调月频，2017=100，截至2026年10月；同比按指数当月除以去年同月减1计算，11月数据尚未公布）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">月份</th><th scope="col">当期指数</th><th scope="col">去年同月</th><th scope="col">计算同比(%)</th></tr></thead><tbody><tr><td>2026-08</td><td>130.505</td><td>126.646</td><td>+3.05%</td></tr><tr><td>2026-09</td><td>130.929</td><td>126.940</td><td>+3.14%</td></tr><tr><td>2026-10</td><td>131.312</td><td>127.165</td><td>+3.26%</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-5-1">↑ 返回引用处</a><a href="https://fred.stlouisfed.org/series/PCEPILFE" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-6"><summary><span>[6] 东方财富数据中心：中美国债收益率曲线表</span><small>data.eastmoney.com</small></summary><div class="source-body"><p>东方财富中美国债收益率曲线表（RPTA_WEB_TREASURYYIELD，单位%，截至2026-12-03日终；美债12月2日数据与FRED完全一致，12月4日中债日终估值尚未发布）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">日期</th><th scope="col">中债2Y(%)</th><th scope="col">中债10Y(%)</th><th scope="col">美债2Y(%)</th><th scope="col">美债10Y(%)</th><th scope="col">中美10Y利差(bps)</th></tr></thead><tbody><tr><td>2026-11-30</td><td>1.2021</td><td>1.5840</td><td>4.74</td><td>4.93</td><td>334.60</td></tr><tr><td>2026-12-01</td><td>1.1760</td><td>1.5626</td><td>4.84</td><td>5.06</td><td>349.74</td></tr><tr><td>2026-12-02</td><td>1.1688</td><td>1.5509</td><td>4.86</td><td>5.07</td><td>351.91</td></tr><tr><td>2026-12-03</td><td>1.1723</td><td>1.5578</td><td>4.86</td><td>5.08</td><td>352.22</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-6-1">↑ 返回引用处</a><a href="https://data.eastmoney.com/cjsj/zgzs.html" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-7"><summary><span>[7] 中国外汇交易中心：2026年12月4日人民币汇率中间价</span><small>www.chinamoney.com.cn</small></summary><div class="source-body"><p>中国外汇交易中心官方人民币汇率中间价JSON接口，发布时间2026-12-04 09:15（北京时间）；美元/人民币中间价报6.7050，较前一交易日调升2.00个基点（即人民币小幅走强）。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">货币对</th><th scope="col">2026-12-04中间价</th><th scope="col">较前日变动</th></tr></thead><tbody><tr><td>USD/CNY</td><td>6.7050</td><td>调升2.00 bps</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-7-1">↑ 返回引用处</a><a href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/ccpr.json" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-8"><summary><span>[8] 中国外汇交易中心：2026年11月20日LPR报价</span><small>www.chinamoney.com.cn</small></summary><div class="source-body"><p>中国外汇交易中心官方LPR接口，最新报价日期2026-11-20 09:00（北京时间），1年期3.00%、5年期以上3.50%，与9月、10月持平。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">期限</th><th scope="col">2026-11-20报价(%)</th></tr></thead><tbody><tr><td>1年期LPR</td><td>3.00</td></tr><tr><td>5年期以上LPR</td><td>3.50</td></tr></tbody></table></div><nav><a class="return-ref" href="#references">↑ 返回来源列表</a><a href="https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/currency/bk-lpr.json" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-9"><summary><span>[9] 新华网：央行将开展8000亿元买断式逆回购操作（2026年12月3日）</span><small>www.news.cn</small></summary><div class="source-body"><p>新华网2026年12月3日报道中国人民银行公告：为保持银行体系流动性充裕，2026年12月4日以固定数量、利率招标、多重价位中标方式开展8000亿元3个月（91天）买断式逆回购操作；对比12月5000亿元到期量，实现净投放3000亿元。</p><nav><a class="return-ref" href="#ref-9-1">↑ 返回引用处</a><a href="https://www.news.cn/fortune/20261203/f2a16a29da2f4b7f92f119e75c598cc2/c.html" rel="noreferrer">查看原文 ↗</a></nav></div></details><details class="source-item" id="source-10"><summary><span>[10] 东方财富行情接口：2026年12月4日A股主要指数收盘数据</span><small>push2.eastmoney.com</small></summary><div class="source-body"><p>东方财富A股指数2026-12-04 15:00（北京时间）收盘行情快照，不复权点位口径，涨跌幅相对12月3日收盘，成交额单位为亿元。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">指数名称</th><th scope="col">代码</th><th scope="col">收盘点位</th><th scope="col">涨跌幅(%)</th><th scope="col">成交额(亿元)</th></tr></thead><tbody><tr><td>上证指数</td><td>000001</td><td>3618.69</td><td>-1.24</td><td>9341.60</td></tr><tr><td>深证成指</td><td>399001</td><td>10701.06</td><td>-3.03</td><td>10891.00</td></tr><tr><td>沪深300</td><td>000300</td><td>4005.79</td><td>-1.33</td><td>5302.02</td></tr><tr><td>创业板指</td><td>399006</td><td>2354.09</td><td>-4.48</td><td>5240.89</td></tr><tr><td>科创50</td><td>000688</td><td>1361.08</td><td>-1.60</td><td>1257.07</td></tr><tr><td>中证红利</td><td>000922</td><td>5432.61</td><td>-0.46</td><td>642.19</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-10-1">↑ 返回引用处</a><a href="https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&amp;secids=1.000001,0.399001,1.000300,0.399006,1.000688,1.000922&amp;fields=f12,f14,f2,f3,f4,f6,f18" rel="noreferrer">查看原文 ↗</a></nav></div></details></section></article></div></main><dialog id="panel" aria-labelledby="panelTitle"><div><b id="panelTitle" tabindex="-1" autofocus></b><button type="button" aria-label="关闭">×</button></div><div id="box"></div></dialog><script id="article-guide-data" type="application/json">[["article-overview","文章摘要","首",[]],["article-charts","图表","01",[["article-chart-1","中美 10 年期国债利差"],["article-chart-2","A 股主要指数当日涨跌"]]],["article-metrics","关键指标","02",[]],["chapter-1","利差突破350BP：三个交易日走阔近18BP的双向拉扯","03",[]],["chapter-2","美端逻辑：核心PCE三连升与FOMC内部鹰派分歧","04",[]],["chapter-3","中端逻辑：LPR按兵不动，买断式逆回购承担“量宽”主力","05",[]],["chapter-4","汇率背离：352BP倒挂下人民币中间价为何稳于6.7050","06",[]],["chapter-5","A股映射：2万亿成交下的剧烈久期重定价","07",[]],["article-signals","判断与验证","08",[]],["references","引用来源","引",[]]]</script><script>
+const reportGuide = (() => {
+  const el = id => document.getElementById(id);
+  const nav = el('guide'), rail = el('rail'), side = el('side');
+  const modal = el('panel'), box = el('box'), heading = el('panelTitle');
+  const toolbar = el('mobileTools');
+  const rows = JSON.parse(el('article-guide-data').textContent);
+  const create = (tag, name, value) => {
+    const node = document.createElement(tag);
+    if (name) node.className = name;
+    if (value) node.textContent = value;
+    return node;
+  };
+  const link = (id, label, mark) => {
+    const anchor = create('a', mark ? 'chapterLink' : '', label);
+    anchor.href = '#' + id;
+    if (mark) anchor.prepend(create('small', '', mark));
+    return anchor;
+  };
+  rail.replaceChildren();
+  for (const [id, label, mark, parts] of rows) {
+    if (!el(id)) continue;
+    const group = create('div'), row = create('div', 'navrow');
+    row.append(link(id, label, mark));
+    group.append(row);
+    if (parts.length) {
+      const branch = create('div', 'subnav');
+      branch.id = 'sub-' + id;
+      branch.hidden = true;
+      for (const [target, name] of parts) if (el(target)) branch.append(link(target, name));
+      if (branch.children.length) {
+        const toggle = create('button');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-controls', branch.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', label + '的小节');
+        const icon = create('i', '', '›');
+        icon.setAttribute('aria-hidden', 'true');
+        toggle.append(icon);
+        row.append(toggle);
+        group.append(branch);
+      }
+    }
+    rail.append(group);
+  }
+
+  const links = [...rail.querySelectorAll('a')];
+  const chapters = [...rail.querySelectorAll('.chapterLink')];
+  const toggles = [...rail.querySelectorAll('[aria-controls]')];
+  let active, part, branch, trigger;
+
+  function reveal(row) {
+    if (!rail.offsetHeight || !row) return;
+    const r = row.getBoundingClientRect(), b = rail.getBoundingClientRect();
+    if (r.top < b.top) rail.scrollTop += r.top - b.top;
+    else if (r.bottom > b.bottom) rail.scrollTop += Math.min(r.top - b.top, r.bottom - b.bottom);
+  }
+  function expand(id) {
+    branch = id;
+    for (const toggle of toggles) {
+      const target = el(toggle.getAttribute('aria-controls'));
+      const open = target.id === 'sub-' + id;
+      toggle.setAttribute('aria-expanded', String(open));
+      target.hidden = !open;
+    }
+  }
+  function select(id, target = id, force = false) {
+    if (force || active !== id) expand(id);
+    if (force || active !== id || part !== target) {
+      active = id;
+      part = target;
+      for (const anchor of links) {
+        anchor.setAttribute('aria-current', String(anchor.hash === '#' + id || anchor.hash === '#' + target));
+      }
+      const match = rows.find(row => row[0] === id);
+      if (match) toolbar.firstElementChild.textContent = '导读 · ' + match[1];
+      if (!modal.open) reveal(links.find(anchor => anchor.hash === '#' + target));
+    }
+  }
+  function show(button, title, contents, isGuide = false) {
+    modal.classList.toggle('guide-drawer', isGuide);
+    trigger = button;
+    document.documentElement.style.setProperty('--gutter', innerWidth > document.documentElement.clientWidth ? 'stable' : 'auto');
+    heading.textContent = title;
+    box.replaceChildren(contents);
+    box.scrollTop = 0;
+    if (!modal.open) modal.showModal();
+    button.setAttribute('aria-expanded', 'true');
+    if (contents === nav) reveal(links.find(anchor => anchor.hash === '#' + part));
+  }
+  function close() {
+    if (!modal.open) return;
+    modal.close();
+    if (box.contains(nav)) side.append(nav);
+    box.replaceChildren();
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus({preventScroll:true});
+  }
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('button[aria-controls]');
+    if (!button) return;
+    const id = button.getAttribute('aria-controls').slice(4);
+    expand(id === branch ? null : id);
+    reveal(button.parentElement.parentElement);
+  });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('[data-tool="guide"],[data-tool="all"]');
+    if (!button) return;
+    if (button.dataset.tool === 'guide') {
+      show(button, '论证导读', nav, true);
+    } else {
+      const all = create('div');
+      all.append(...chapters.map(anchor => anchor.cloneNode(true)));
+      show(button, '全篇章节', all, true);
+    }
+  });
+  modal.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  modal.addEventListener('click', event => {
+    if (event.target === modal || event.target === modal.querySelector('button[aria-label="关闭"]')) close();
+  });
+  document.documentElement.classList.add('guide-ready');
+  return {modal, toolbar, chapters, select, show, close};
+})();
+
+(() => {
+const {chapters, toolbar, modal, close} = reportGuide;
+const places = chapters.map(link => document.getElementById(link.hash.slice(1)));
+const trail = [];
+let current = places[0], pending;
+
+function update() {
+  const edge = toolbar.offsetHeight + 20;
+  current = places[0];
+  let nearest = -Infinity;
+  for (const place of places) {
+    const top = place.getBoundingClientRect().top;
+    if (top <= edge && top > nearest) { current = place; nearest = top; }
+  }
+  reportGuide.select(current.id);
+  toolbar.lastElementChild.disabled = current === places.at(-1);
+  const end = document.documentElement.scrollHeight - innerHeight;
+  document.getElementById("percent").textContent = (end > 0 ? Math.round(scrollY / end * 100) : 0) + "%";
+  for (const button of document.querySelectorAll('[data-tool="back"]')) button.disabled = !trail.length;
+}
+function refresh() {
+  if (pending) return;
+  pending = requestAnimationFrame(() => { pending = 0; update(); });
+}
+function jump(target) {
+  close();
+  const before = scrollY;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.matches("details")) node.open = true;
+  }
+  target.scrollIntoView();
+  if (before !== scrollY) {
+    trail.push(before);
+    if (trail.length > 30) trail.shift();
+  }
+  update();
+}
 document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const guideLink = event.target.closest('#guide a[href^="#"],#panel a[href^="#"]');
+  if (guideLink) {
+    const target = document.getElementById(guideLink.hash.slice(1));
+    if (target) { event.preventDefault(); jump(target); }
+    return;
+  }
+  const tool = event.target.closest('[data-tool="back"],[data-tool="next"]');
+  if (tool) {
+    if (tool.dataset.tool === "next") {
+      const next = places[places.indexOf(current) + 1];
+      if (next) jump(next);
+    } else if (trail.length) {
+      close();
+      scrollTo(0, trail.pop());
+      update();
+    }
+    return;
+  }
   const citation = event.target.closest("a[data-reference]");
   if (!citation) return;
   const source = document.getElementById(citation.hash.slice(1));
   if (!source) return;
   source.querySelector(".return-ref").href = "#" + citation.id;
   source.open = true;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal.open) {
+    event.preventDefault();
+    close();
+  }
 });
 function revealSource() {
   const source = document.getElementById(location.hash.slice(1));
@@ -228,16 +502,8 @@ function revealSource() {
 }
 addEventListener("hashchange", revealSource);
 revealSource();
-document.getElementById("save").addEventListener("click", event => {
-  event.preventDefault();
-  const url = URL.createObjectURL(new Blob(["<!doctype html>", document.documentElement.outerHTML],
-                                           {type: "text/html;charset=utf-8"}));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = event.currentTarget.download;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+addEventListener("scroll", refresh, {passive:true});
+new ResizeObserver(refresh).observe(document.querySelector("main"));
+update();
+})();
 </script></body></html>
