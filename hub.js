@@ -397,6 +397,8 @@ function chart(container, rows, names) {
   }
 
   const rail=$('directory'), scroll=$('scroll'), mobile=matchMedia('(max-width:875px)');
+  const railHeading=rail.querySelector('.rail-head h2');
+  railHeading.tabIndex=-1;
   rail.append(list.querySelector('footer'));
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const pages=document.createElement('div');
@@ -425,10 +427,11 @@ function chart(container, rows, names) {
   }
   function enhance(doc,card){
     doc.getElementById('save')?.remove();
-    if(!doc.querySelector('.intro .stamp')||card.dataset.author.startsWith('gh-'))return;
     const style=doc.createElement('style');
-    style.textContent=':root{--paper:#faf5ea;--blue:#983c24}header,.intro,.metrics,.metrics>div,.card{border:0!important;box-shadow:none!important}.intro h1{font-family:"Songti SC",serif;text-wrap:balance}.intro p{line-height:1.85}.metrics strong{font-variant-numeric:tabular-nums}';
+    style.textContent=':root{-webkit-tap-highlight-color:transparent}:focus{outline:none!important}:where(a,button,summary):focus-visible{text-decoration:underline;text-underline-offset:.18em}';
     doc.head.append(style);
+    if(!doc.querySelector('.intro .stamp')||card.dataset.author.startsWith('gh-'))return;
+    style.textContent+=':root{--paper:#faf5ea;--blue:#983c24}header,.intro,.metrics,.metrics>div,.card{border:0!important;box-shadow:none!important}.intro h1{font-family:"Songti SC",serif;text-wrap:balance}.intro p{line-height:1.85}.metrics strong{font-variant-numeric:tabular-nums}';
     for(const figure of doc.querySelectorAll('.trend')){
       if(figure.querySelector('.cardhead small')?.textContent!=='%')continue;
       const rows=[...figure.querySelectorAll('.raw tr')].map(tr=>[...tr.cells].map(c=>c.textContent));
@@ -475,7 +478,7 @@ function chart(container, rows, names) {
     list.querySelector('header').inert=open||Boolean(shown&&mobile.matches);
     for(const button of [toggle,readerToggle])button.setAttribute('aria-expanded',String(open));
     if(open){
-      $('shut').focus({preventScroll:true});
+      railHeading.focus({preventScroll:true});
       if(!reduced.matches)rail.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:280,easing:'ease-out'});
     }
   }
