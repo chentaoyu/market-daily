@@ -59,6 +59,8 @@ footer{border:0}
 #viewport{position:fixed;inset:0 var(--cut,0) 0 0;overflow:clip;z-index:4;pointer-events:none}
 #reader:not([hidden]){position:absolute;background:var(--canvas);pointer-events:auto}
 #reader.pending{visibility:hidden;pointer-events:none}
+#reader:focus{outline:none}
+#timeline-link:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:2px}
 .reader-bar{padding:10px 16px;background:var(--canvas);border:none;gap:8px;flex:none}
 #read-count{min-width:6em;text-align:right}
 #edition{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
