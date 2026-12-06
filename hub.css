@@ -36,9 +36,9 @@ header .join{border:none;font:600 15px system-ui;padding:10px}
     animation:home-intro-letter 229.5ms var(--home-intro-ease) both;
     animation-delay:calc(81ms + 103.95ms * var(--letter-index));
   }
-  .home-intro ~ main .lead > div{opacity:0;transform:translateY(10px)}
+  .home-intro ~ main :is(.lead > div,.lead-copy){opacity:0;transform:translateY(10px)}
   .home-intro.leaving{animation:home-intro-curtain 486ms var(--home-intro-ease) both}
-  .home-intro.leaving ~ main .lead > div{animation:home-intro-lead 364.5ms var(--home-intro-ease) 121.5ms both}
+  .home-intro.leaving ~ main :is(.lead > div,.lead-copy){animation:home-intro-lead 364.5ms var(--home-intro-ease) 121.5ms both}
   @keyframes home-intro-letter{from{opacity:0;transform:translateY(7px)}}
   @keyframes home-intro-curtain{to{opacity:0;transform:translateY(-18px)}}
   @keyframes home-intro-lead{to{opacity:1;transform:none}}
@@ -47,12 +47,15 @@ header .join{border:none;font:600 15px system-ui;padding:10px}
 #front,.lead,#numbers{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:28px 5%;min-width:0}
 #front{align-self:start}
 .lead{grid-column:1/-1;padding:10px 0;font-size:14px}
+a.lead{pointer-events:none}
+a.lead > div{pointer-events:auto}
+.lead-copy{display:block;min-width:0}
 .lead img{width:100%;height:100%;min-height:230px;object-fit:cover;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent,#000 15% 94%,transparent)}
 .lead h2{font:800 clamp(30px,3.35vw,54px)/1.22 var(--serif);text-wrap:balance;letter-spacing:-.035em;margin:16px 0;overflow-wrap:anywhere}
 .lead p{line-height:1.87;font-size:16px;margin:0 0 18px}
 .lead b{display:inline-block;background:var(--red);color:white;padding:10px 18px;border-radius:6px}
 .lead span,.byline,#numbers span,#total{color:var(--muted);font-size:13px}
-.lead>div>span{display:inline-block}
+.lead>div>span,.lead-copy>div>span{display:inline-block}
 #numbers{font-size:14px;font-variant-numeric:tabular-nums}
 #numbers strong{display:block;font-size:clamp(24px,2.55vw,40px);letter-spacing:-.04em;overflow-wrap:anywhere}
 #numbers .up{color:#b13427}#numbers .down{color:#087058}

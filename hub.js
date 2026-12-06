@@ -426,6 +426,14 @@ function chart(container, rows, names) {
 }
 
   const list = document.querySelector("main");
+  const lead = list.querySelector('a.lead'), cover = lead?.querySelector('img');
+  if (cover) {
+    const feature = document.createElement('div');
+    feature.className = 'lead';
+    lead.classList.replace('lead','lead-copy');
+    lead.before(feature);
+    feature.append(lead,cover);
+  }
   const reader = document.getElementById("reader");
   reader.tabIndex = -1;
   const back = document.getElementById("timeline-link");
@@ -476,7 +484,6 @@ function chart(container, rows, names) {
         performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
         performance.getEntriesByName('first-contentful-paint','paint').length) return;
 
-    const cover = list.querySelector('.lead img');
     const masthead = list.querySelector('h1 a');
     if (!cover?.decode || !masthead ||
         !getComputedStyle(document.documentElement).getPropertyValue('--home-intro-ease')) return;
@@ -552,6 +559,14 @@ function chart(container, rows, names) {
   }
   function enhance(doc,card){
     doc.getElementById('save')?.remove();
+    for (const button of doc.querySelectorAll('#essay button.picture[data-tool="art"]')) {
+      const image = doc.createElement('div');
+      image.className = button.className;
+      image.setAttribute('role','img');
+      const label = button.getAttribute('aria-label');
+      if (label) image.setAttribute('aria-label',label.replace(/^放大/,''));
+      button.replaceWith(image);
+    }
     const root=doc.documentElement;
     if(root.hasAttribute('data-market-article')){
       const theme=getComputedStyle(document.documentElement);
@@ -584,7 +599,7 @@ function chart(container, rows, names) {
     const n=Number(value.replaceAll(',',''));
     if(counts.get(id)>n)return;
     counts.set(id,n);
-    for(const link of [cards.get(id),document.querySelector('.lead')]){
+    for(const link of [cards.get(id),lead]){
       if(link?.dataset.report===id)link.querySelector('.pv').textContent='阅读 '+value+' 次';
     }
   }
