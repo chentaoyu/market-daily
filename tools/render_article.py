@@ -27,9 +27,22 @@ READER = """
 (() => {
 const {chapters, toolbar, modal, close} = reportGuide;
 const places = chapters.map(link => document.getElementById(link.hash.slice(1)));
+const summary = document.getElementById("article-summary");
+const summaryText = document.getElementById("article-summary-text");
+const summaryToggle = document.getElementById("summary-toggle");
 const trail = [];
-let current = places[0], pending;
+let current = places[0], pending, summaryExpanded = false;
 
+function syncSummary() {
+  summaryToggle.hidden = !summaryExpanded && summaryText.scrollHeight <= summaryText.clientHeight;
+}
+function expandSummary(open) {
+  summaryExpanded = open;
+  summary.classList.toggle("compact", !open);
+  summaryToggle.setAttribute("aria-expanded", String(open));
+  summaryToggle.textContent = open ? "收起摘要" : "展开摘要";
+  syncSummary();
+}
 function update() {
   const edge = toolbar.offsetHeight + 20;
   current = places[0];
@@ -51,6 +64,7 @@ function refresh() {
 function jump(target) {
   close();
   const before = scrollY;
+  if (target === summary && !summaryToggle.hidden) expandSummary(true);
   for (let node = target; node; node = node.parentElement) {
     if (node.matches("details")) node.open = true;
   }
@@ -94,17 +108,22 @@ document.addEventListener("keydown", event => {
     close();
   }
 });
-function revealSource() {
-  const source = document.getElementById(location.hash.slice(1));
-  if (source?.classList.contains("source-item")) {
-    source.open = true;
-    source.scrollIntoView();
+function revealHash() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target === summary && !summaryToggle.hidden) {
+    expandSummary(true);
+    target.scrollIntoView();
+  } else if (target?.classList.contains("source-item")) {
+    target.open = true;
+    target.scrollIntoView();
   }
 }
-addEventListener("hashchange", revealSource);
-revealSource();
+summaryToggle.onclick = () => expandSummary(!summaryExpanded);
+expandSummary(false);
+addEventListener("hashchange", revealHash);
+revealHash();
 addEventListener("scroll", refresh, {passive:true});
-new ResizeObserver(refresh).observe(document.querySelector("main"));
+new ResizeObserver(() => { syncSummary(); refresh(); }).observe(document.querySelector("main"));
 update();
 })();
 """
@@ -378,16 +397,6 @@ def figures(charts, cite):
     return '<section class="figures" id="article-charts" aria-label="图表">' + "".join(parts) + "</section>" if parts else ""
 
 
-def short_summary(summary, limit=128):
-    if len(summary) <= limit:
-        return escape(summary)
-    stops = [summary.rfind(punctuation, 0, limit + 1) for punctuation in "。！？；"]
-    stop = max(stops) + 1
-    short = summary[:stop] if stop >= 64 else summary[:limit] + "…"
-    return (f'{escape(short)}<details class="abstract"><summary>完整摘要</summary>'
-            f'<p>{escape(summary)}</p></details>')
-
-
 def render(doc, author=None, layout=None):
     validate(doc)
     layout = layout if layout is not None else doc.get("layout", DEFAULT_LAYOUT)
@@ -405,7 +414,10 @@ def render(doc, author=None, layout=None):
                           f'aria-label="引用来源 {number}">[{number}]</a>')
         return " ".join(result)
 
-    summary = f'<div class="lead">{short_summary(doc["summary"].strip())}</div>'
+    summary = ('<section class="lead" id="article-summary" aria-label="文章摘要">'
+               f'<p id="article-summary-text">{escape(doc["summary"].strip())}</p>'
+               '<button id="summary-toggle" type="button" aria-controls="article-summary-text" '
+               'aria-expanded="false" hidden>展开摘要</button></section>')
     status = escape("休市" if doc.get("closed") else doc.get("market_time", ""))
     timing = (f'<details class="timing"><summary>数据时点</summary><p>{status}</p></details>' if status else "")
     title = (f'<div class="title"><div class="byline"><span>{escape(author)}</span>'
@@ -416,7 +428,7 @@ def render(doc, author=None, layout=None):
                       for label, value, detail in doc.get("metrics", []))
     metrics = f'<dl class="metrics" id="article-metrics" aria-label="关键指标">{metrics}</dl>' if metrics else ""
     charts = figures(doc.get("charts", []), cite)
-    guide_rows = [("article-overview", "文章摘要", "首", [])]
+    guide_rows = [("article-summary", "文章摘要", "首", [])]
 
     def guide_row(target, label, parts=(), *, mark=None):
         guide_rows.append((target, label, mark or f"{len(guide_rows):02}", parts))
@@ -451,7 +463,7 @@ def render(doc, author=None, layout=None):
                        f'<nav><a class="return-ref" href="{back}">↑ {label}</a>'
                        f'<a href="{escape(url)}" rel="noreferrer">查看原文 ↗</a></nav></div></details>')
     source_list = '<section id="references"><h2>引用来源与数据</h2>' + "".join(sources) + "</section>"
-    intro = f'<div class="intro" id="article-overview">{title}{summary}</div>'
+    intro = f'<header class="intro" id="article-overview">{title}{summary}</header>'
     if layout == "feature":
         content = charts + metrics + '<div class="reading">' + story + signals + '</div>' + source_list
     elif layout == "dashboard":
@@ -460,7 +472,7 @@ def render(doc, author=None, layout=None):
     elif layout == "brief":
         conditions = ('<details class="brief-conditions"><summary>判断与验证</summary>'
                       + signals + '</details>') if signals else ""
-        intro = f'<div class="brief-top" id="article-overview">{title}<div>{summary}{conditions}</div></div>'
+        intro = f'<header class="brief-top" id="article-overview">{title}<div>{summary}{conditions}</div></header>'
         content = ('<div class="brief-body">' + charts + metrics + story + '</div>' + source_list)
     else:
         content = charts + metrics + '<div class="evidence-reading">' + story + '<div>' + signals + source_list + '</div></div>'
@@ -468,11 +480,11 @@ def render(doc, author=None, layout=None):
     css = STYLE.read_text(encoding="utf-8") + guide["STYLE"]
     navigation = guide["TOOLBAR"] + '<div class="with-guide">' + guide["SIDEBAR"]
     reader_end = guide["PANEL"] + guide["data_script"](guide_rows) + '<script>' + guide["SCRIPT"] + READER + '</script>'
-    return (f'<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
+    return (f'<!doctype html>\n<html lang="zh-CN" data-market-article><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="author" content="{escape(author)}"><title>{headline} · 市场日报</title><style>{css}</style></head>'
-            f'<body class="{layout}"><main><header class="mast"><b>市场日报<span>研究文章</span></b></header>'
-            f'{intro}{notice}{navigation}<article>{content}</article></div></main>{reader_end}</body></html>\n')
+            f'<body class="{layout}"><main>{intro}{notice}{navigation}'
+            f'<article>{content}</article></div></main>{reader_end}</body></html>\n')
 
 
 def chooser(paths):
