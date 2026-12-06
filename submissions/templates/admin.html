@@ -9,7 +9,7 @@
     {% for row in rows %}
     <li><a href="{{ url_for('detail', receipt=row['id']) }}">
       <strong>{{ row['title'] }}</strong>
-      <span class="muted">{{ row['author'] }} · {{ row['received']|beijing_time }}</span>
+      <span class="muted">{{ row['author'] }} · {{ row['received']|beijing_time }} · {{ status_labels[row['status']] }}</span>
     </a></li>
     {% endfor %}
   </ul>

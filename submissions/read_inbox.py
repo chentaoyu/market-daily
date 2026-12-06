@@ -1,5 +1,6 @@
 """Read the Market Daily inbox with the administrator account saved on this Mac."""
 import argparse
+from contextlib import contextmanager
 from http.cookiejar import CookieJar
 import json
 from pathlib import Path
@@ -23,7 +24,8 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def read_inbox(origin, credentials, path):
+@contextmanager
+def admin_session(origin, credentials):
     try:
         login = json.loads(credentials.expanduser().read_text(encoding="utf-8"))
         username, password = login["账号"], login["密码"]
@@ -34,7 +36,7 @@ def read_inbox(origin, credentials, path):
 
     opener = build_opener(NoRedirect(), HTTPCookieProcessor(CookieJar()))
 
-    def call(route, fields=None):
+    def call(route, fields=None, *, redirect=False):
         method = "POST" if fields is not None else "GET"
         data = urlencode(fields).encode() if fields is not None else None
         request = Request(origin + route, data=data, headers={"Accept": "application/json"}, method=method)
@@ -42,13 +44,13 @@ def read_inbox(origin, credentials, path):
             response = opener.open(request, timeout=15)
         except HTTPError as error:
             with error:
-                if method == "POST" and error.code == 303 and error.headers.get("Location") == "/admin":
+                if redirect and error.code == 303 and error.headers.get("Location") == "/admin":
                     return
                 raise InboxError(f"{method} {route} 返回 HTTP {error.code}") from None
         except (URLError, OSError):
             raise InboxError(f"无法连接投稿后台 {origin}") from None
         with response:
-            if method != "GET" or response.headers.get_content_type() != "application/json":
+            if redirect or response.headers.get_content_type() != "application/json":
                 raise InboxError(f"{route} 返回的格式有误")
             try:
                 return json.load(response)
@@ -61,14 +63,22 @@ def read_inbox(origin, credentials, path):
             raise InboxError("无法建立后台会话")
         return reply["csrf"]
 
-    call("/admin/login", {"csrf": csrf(), "username": username, "password": password})
+    def post(route):
+        return call(route, {"csrf": csrf()})
+
+    call("/admin/login", {"csrf": csrf(), "username": username, "password": password}, redirect=True)
     try:
-        return call(path)
+        yield call, post
     finally:
         try:
-            call("/admin/logout", {"csrf": csrf()})
+            call("/admin/logout", {"csrf": csrf()}, redirect=True)
         except InboxError as error:
             print(f"退出后台会话失败。{error}", file=sys.stderr)
+
+
+def read_inbox(origin, credentials, path):
+    with admin_session(origin, credentials) as (get, _):
+        return get(path)
 
 
 def main():

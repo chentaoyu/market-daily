@@ -23,8 +23,8 @@ h1{font:800 clamp(26px,5vw,36px)/1.34 var(--serif);margin:0 0 12px;overflow-wrap
 p{margin:0 0 18px}
 .muted{color:var(--muted);font-size:14px}
 label{display:block;font-weight:650;margin:14px 0 5px}
-input,button{font:inherit;color:inherit}
-input{display:block;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
+input,button,textarea{font:inherit;color:inherit}
+input,textarea{display:block;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:5px;background:var(--paper)}
 button,.action{min-height:44px;border:1px solid var(--line);border-radius:5px;padding:8px 14px;background:var(--paper);cursor:pointer}
 .action{display:inline-flex;align-items:center;background:var(--red);border-color:var(--red);color:white;text-decoration:none;margin-top:18px}
 .action:hover{background:#8c2514}
@@ -49,3 +49,7 @@ a{color:var(--red)}
 .sources{padding-inline-start:1.5em}
 .sources p{margin:2px 0 12px;color:var(--muted)}
 .article-content summary{cursor:pointer;color:var(--red)}
+.review-actions{border-top:1px solid #e5dccd;margin-top:22px;padding-top:16px}
+.review-actions h2{font:700 21px/1.4 var(--serif);margin:0 0 12px}
+.review-actions .action{margin-top:0}
+.review-actions textarea{resize:vertical;margin-bottom:10px}
