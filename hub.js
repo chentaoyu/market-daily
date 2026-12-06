@@ -2,7 +2,18 @@
   const $ = id => document.getElementById(id);
   const tabs = [...$('tabs').children], author = $('author'), query = $('query');
   const people = [...$('people').children], feed = [...$('feed').children];
-  let mode = '', day = '';
+  const rail = $('directory'), scroll = $('scroll');
+  const calendar = $('calendar'), dateStrip = document.createElement('div');
+  const dateButtons = [];
+  dateStrip.className = 'calendar-dates';
+  const empty = $('empty'), emptyHint = empty.querySelector('p');
+  const reset = $('reset'), emptyJoin = empty.querySelector('.join');
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const results = document.createElement('div');
+  results.className = 'directory-results';
+  scroll.before(results);
+  results.append(scroll);
+  let mode = '', day = '', appliedFilter, directorySlide;
   const dates = new Map();
   for (const item of feed) {
     const date = item.dataset.date;
@@ -24,24 +35,73 @@
       number.textContent = key.slice(8);
       button.append(number);
     }
-    button.onclick = () => {day=key; filter(true)};
-    $('calendar').append(button);
+    button.onclick = () => {day=key; filter(true,{animate:true})};
+    dateButtons.push(button);
+    (key ? dateStrip : calendar).append(button);
   }
+  calendar.append(dateStrip);
   people.forEach(p => author.add(new Option(p.querySelector('strong').textContent,p.dataset.id)));
-  function filter(write) {
+  function finishDirectorySlide() {
+    if (!directorySlide) return;
+    const {animation, previous} = directorySlide;
+    directorySlide = undefined;
+    animation.cancel();
+    previous.remove();
+    results.classList.remove('sliding');
+    results.style.removeProperty('--previous-results-height');
+  }
+  function snapshotDirectory() {
+    const previous = scroll.cloneNode(true);
+    previous.removeAttribute('id');
+    previous.className = 'directory-previous';
+    previous.inert = true;
+    previous.setAttribute('aria-hidden','true');
+    previous.querySelectorAll('[hidden],img').forEach(node => node.remove());
+    previous.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return {previous, top:scroll.scrollTop, height:scroll.clientHeight};
+  }
+  function slideDirectory({previous, top, height}) {
+    const animation = animatePanelSlide(scroll);
+    directorySlide = {animation, previous};
+    results.style.setProperty('--previous-results-height',height+'px');
+    results.classList.add('sliding');
+    results.prepend(previous);
+    previous.scrollTop = top;
+    animation.finished.then(() => {
+      if (directorySlide?.animation === animation) finishDirectorySlide();
+    }, () => {});
+  }
+  function updateDirectoryEmpty(count) {
+    empty.hidden = count > 0;
+    if (count) return;
+    const edition = ['daily','weekly','article'].includes(mode);
+    emptyHint.textContent = edition ? '暂无' : '没有匹配的结果。';
+    emptyHint.classList.toggle('edition-empty',edition);
+    reset.hidden = emptyJoin.hidden = edition;
+  }
+  function filter(write, {animate = false} = {}) {
+    finishDirectorySlide();
+    const key = JSON.stringify([mode,day,author.value,query.value]);
+    const snapshot = animate && key !== appliedFilter && !reduced.matches && !document.hidden &&
+      scroll.clientHeight && scroll.animate ? snapshotDirectory() : null;
     const directory = mode === 'people', term = query.value.trim().toLowerCase();
     tabs.forEach(t => t.setAttribute('aria-pressed', t.value === mode));
     author.hidden = directory;
     query.placeholder = directory ? '搜索作者或简介' : '搜索标题、日期或作者';
     $('people').hidden = !directory;
     $('feed').hidden = directory;
-    $('calendar').hidden=directory;
-    for(const button of $('calendar').children){
-      button.setAttribute('aria-pressed',button.value===day);
-      if(button.value===day && day) $('calendar').scrollLeft=button.offsetLeft-$('calendar').offsetLeft-65;
+    calendar.hidden = directory;
+    for (const button of dateButtons) {
+      const selected = button.value === day;
+      button.setAttribute('aria-pressed',selected);
+      if (selected && day && !directory) {
+        const left = button.offsetLeft, right = left + button.offsetWidth;
+        if (left < dateStrip.scrollLeft) dateStrip.scrollLeft = left;
+        else if (right > dateStrip.scrollLeft + dateStrip.clientWidth) dateStrip.scrollLeft = right - dateStrip.clientWidth;
+      }
     }
     dates.forEach(heading=>heading.hidden=true);
-    if(write)$('scroll').scrollTop=0;
+    if(write)scroll.scrollTop=0;
     let count = 0;
     for (const item of directory ? people : feed) {
       const d = item.dataset;
@@ -49,9 +109,9 @@
       if (![item.textContent,item.title,d.date,d.id || d.author].join(' ').toLowerCase().includes(term)) item.hidden = true;
       if (!item.hidden) { count++; if(!directory) dates.get(d.date).hidden=false; }
     }
-    $('empty').hidden = !!count;
-    $('empty').querySelector('p').textContent = mode==='article' && !day && !term && !author.value ? '还没有研究文章，欢迎投稿。' : '没有匹配的结果。';
+    updateDirectoryEmpty(count);
     $('total').textContent = '共 '+count+(directory ? ' 位作者' : ' 篇');
+    appliedFilter = key;
     if ($('pages')) mark();
     if (write) {
       const url = new URL(location.href);
@@ -59,6 +119,7 @@
         v ? url.searchParams.set(k,v) : url.searchParams.delete(k);
       history.replaceState(history.state,'',url);
     }
+    if (snapshot) slideDirectory(snapshot);
   }
   function restore() {
     const p = new URLSearchParams(location.search);
@@ -71,10 +132,16 @@
   }
   tabs.forEach(t => t.onclick = () => {
     if ([mode,t.value].includes('people')) author.value = query.value = '';
-    mode = t.value; filter(true);
+    mode = t.value; filter(true,{animate:true});
   });
-  author.onchange = query.oninput = () => filter(true);
-  $('reset').onclick = () => { day = mode = author.value = query.value = ''; filter(true); };
+  author.onchange = () => filter(true,{animate:true});
+  query.oninput = () => filter(true);
+  reset.onclick = () => { day = mode = author.value = query.value = ''; filter(true); };
+  reduced.addEventListener('change',finishDirectorySlide);
+  rail.addEventListener('keydown',event => { if (event.key === 'Tab') finishDirectorySlide(); });
+  results.addEventListener('wheel',finishDirectorySlide,{passive:true});
+  results.addEventListener('touchmove',finishDirectorySlide,{passive:true});
+  addEventListener('pagehide',finishDirectorySlide);
   addEventListener('popstate',restore);
   restore();
   const dialog = $('submit');
@@ -397,11 +464,10 @@ function chart(container, rows, names) {
     });
   }
 
-  const rail=$('directory'), scroll=$('scroll'), mobile=matchMedia('(max-width:875px)');
+  const mobile=matchMedia('(max-width:875px)');
   const railHeading=rail.querySelector('.rail-head h2');
   railHeading.tabIndex=-1;
   rail.append(list.querySelector('footer'));
-  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 
   function startHomeIntro(){
     const params = new URLSearchParams(location.search);
@@ -537,6 +603,7 @@ function chart(container, rows, names) {
   let shown, animation, revision=0, cancelLoad, opener;
   function drawer(open){
     open=open&&mobile.matches;
+    if(!open)finishDirectorySlide();
     rail.classList.toggle('open',open);
     $('shade').hidden=!open;
     $('viewport').inert=open;
@@ -596,14 +663,21 @@ function chart(container, rows, names) {
     else if(active)back.click();
   }
   document.addEventListener('keydown',escape);
+  function animatePanelSlide(el, reverse = false) {
+    const keys = [{transform:'translateX(100%)'},{transform:'none'}];
+    return el.animate(reverse ? keys.reverse() : keys,{
+      duration:reverse ? 350 : 470,
+      easing:'cubic-bezier(.24,.62,.22,1)',
+      fill:'both'
+    });
+  }
   async function slide(el,reverse=false){
     if(reverse&&animation?.playState==='running'&&animation.effect.target===el){
       animation.reverse();
     }else{
       animation?.cancel();
       if(reduced.matches)return;
-      const keys=[{transform:'translateX(100%)'},{transform:'none'}];
-      animation=el.animate(reverse?keys.reverse():keys,{duration:reverse?350:470,easing:'cubic-bezier(.24,.62,.22,1)',fill:'both'});
+      animation=animatePanelSlide(el,reverse);
     }
     const running=animation;
     try{await running.finished}catch{}
