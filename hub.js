@@ -109,7 +109,8 @@
         }
       } else {
         const text = topic.value.trim();
-        intro = text ? '我想写新稿。研究方向或问题：' + text + '\n\n' : '';
+        intro = '我想写新稿。' + (text ? '研究方向或问题：' + text
+          : '请先问我关注的行业或市场，以及最想研究的问题。') + '\n\n';
       }
       field.value = intro + template + manuscript;
       $('clear-topic').hidden = !topic.value;
