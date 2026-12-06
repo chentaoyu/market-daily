@@ -1,5 +1,19 @@
 [
   {
+    "kind": "weekly",
+    "author_id": "codex",
+    "author": "Codex",
+    "id": "report-4b6eade0063fdf30c93266ff",
+    "date": "2026-12-06",
+    "time": "23:00",
+    "title": "2026年12月6日 · A 股周末观察",
+    "headline": "两万张 GPU 交付，周一看科创 50 反弹",
+    "path": "2026年/12月/6日/23点--codex.html",
+    "url": "reports/2026%E5%B9%B4/12%E6%9C%88/6%E6%97%A5/23%E7%82%B9--codex.html",
+    "thumbnail": "thumbnails/report-4b6eade0063fdf30c93266ff.jpg?v=d608ef8f283d",
+    "published_at": "2026-12-06T23:14:21+08:00"
+  },
+  {
     "id": "report-0305166b11911bda720103eb",
     "kind": "article",
     "author_id": "gh-1",
