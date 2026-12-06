@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}查看投稿{% endblock %}
+{% block nav %}{% include "logout.html" %}{% endblock %}
+{% block content %}
+<article class="panel">
+  <a class="back" href="{{ url_for('admin') }}">← 返回投稿列表</a>
+  <h1>{{ row['title'] }}</h1>
+  <dl class="metadata">
+    <dt>署名</dt><dd>{{ row['author'] }}</dd>
+    {% if row['email'] %}<dt>联系邮箱</dt><dd>{{ row['email'] }}</dd>{% endif %}
+    <dt>收到时间</dt><dd>{{ row['received']|beijing_time }}（北京时间）</dd>
+    <dt>投稿编号</dt><dd class="receipt">{{ receipt }}</dd>
+    {% if article %}<dt>资料截止</dt><dd>{{ article.date }} {{ article.session }}（北京时间）</dd>{% endif %}
+  </dl>
+  {% if article %}
+  <section class="article-content">
+    {% if article.notice %}<h2>更正说明</h2><p>{{ article.notice }}</p>{% endif %}
+    <h2>摘要</h2>
+    <p>{{ article.summary }}</p>
+    {% for number, title, paragraph, source in article.events %}
+    <h2>{{ title }}</h2>
+    <p>{{ paragraph }} <a href="#source-{{ source }}" aria-label="来源 {{ source }}">[{{ source }}]</a></p>
+    {% endfor %}
+    <h2>来源</h2>
+    <ol class="sources">
+      {% for name, url in article.sources %}
+      <li id="source-{{ loop.index }}">
+        <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ name }}</a>
+        <p>{{ article.source_data[loop.index|string].note }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+    <details><summary>查看完整 JSON</summary><pre class="manuscript">{{ article_json }}</pre></details>
+  </section>
+  {% else %}
+  <div class="manuscript">{{ row['body'] }}</div>
+  {% endif %}
+</article>
+{% endblock %}

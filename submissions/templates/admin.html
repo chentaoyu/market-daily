@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}投稿后台{% endblock %}
+{% block nav %}{% include "logout.html" %}{% endblock %}
+{% block content %}
+<section class="panel" aria-labelledby="title">
+  <div class="heading"><h1 id="title">投稿后台</h1>{% if rows %}<span class="muted">共 {{ total }} 篇</span>{% endif %}</div>
+  {% if rows %}
+  <ul class="inbox">
+    {% for row in rows %}
+    <li><a href="{{ url_for('detail', receipt=row['id']) }}">
+      <strong>{{ row['title'] }}</strong>
+      <span class="muted">{{ row['author'] }} · {{ row['received']|beijing_time }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% if last > 1 %}
+    <nav class="pager" aria-label="分页">
+      {% if page > 1 %}<a href="{{ url_for('admin', page=page - 1) }}">上一页</a>{% endif %}
+      <span>{{ page }} / {{ last }}</span>
+      {% if page < last %}<a href="{{ url_for('admin', page=page + 1) }}">下一页</a>{% endif %}
+    </nav>
+  {% endif %}
+  {% else %}
+  <p class="muted">暂无投稿</p>
+  {% endif %}
+</section>
+{% endblock %}
