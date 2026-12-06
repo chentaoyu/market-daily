@@ -402,6 +402,64 @@ function chart(container, rows, names) {
   railHeading.tabIndex=-1;
   rail.append(list.querySelector('footer'));
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+
+  function startHomeIntro(){
+    const params = new URLSearchParams(location.search);
+    if (reduced.matches || document.hidden || location.hash || scrollY ||
+        ['report','type','author','day','q'].some(key => params.has(key)) ||
+        performance.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+        performance.getEntriesByName('first-contentful-paint','paint').length) return;
+
+    const cover = list.querySelector('.lead img');
+    const masthead = list.querySelector('h1 a');
+    if (!cover?.decode || !masthead ||
+        !getComputedStyle(document.documentElement).getPropertyValue('--home-intro-ease')) return;
+
+    const curtain = document.createElement('div');
+    curtain.className = 'home-intro';
+    curtain.setAttribute('aria-hidden','true');
+    const title = document.createElement('div');
+    title.className = 'home-intro-title';
+    for (const [index, char] of Array.from(masthead.innerText.trim()).entries()) {
+      const letter = document.createElement('span');
+      letter.textContent = char;
+      letter.style.setProperty('--letter-index',index);
+      title.append(letter);
+    }
+    curtain.append(title);
+    document.body.prepend(curtain);
+
+    const controller = new AbortController();
+    const {signal} = controller;
+    const started = performance.now();
+    let timer = setTimeout(reveal,2000);
+    function finish(){
+      controller.abort();
+      clearTimeout(timer);
+      curtain.remove();
+    }
+    function reveal(){
+      curtain.classList.add('leaving');
+      timer = setTimeout(finish,600);
+    }
+    curtain.addEventListener('animationend',event => {
+      if (event.target === curtain) finish();
+    },{signal});
+    for (const type of ['pointerdown','keydown','focusin','wheel','click','popstate','hashchange','pagehide']) {
+      addEventListener(type,finish,{capture:true,signal});
+    }
+    document.addEventListener('visibilitychange',finish,{signal});
+    reduced.addEventListener('change',finish,{signal});
+
+    // The index, lead and chart are initialized here. Only the lead cover may still be loading.
+    function coverReady(){
+      if (signal.aborted || curtain.classList.contains('leaving')) return;
+      clearTimeout(timer);
+      timer = setTimeout(reveal,Math.max(0,864 - (performance.now() - started)));
+    }
+    cover.decode().then(coverReady,coverReady);
+  }
+
   const pages=document.createElement('div');
   pages.id='pages';
   reader.append(pages);
@@ -704,4 +762,5 @@ function chart(container, rows, names) {
   showRoute();
   if(!active && mobile.matches && (author.value||mode||day||query.value))drawer(true);
   setupSubmission();
+  startHomeIntro();
 })();
