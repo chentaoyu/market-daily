@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="观澜研报 · gh-1"><title>美国10月核心PCE同比3.3%，9月和10月环比均为0.3% · 市场日报</title><style>*{box-sizing:border-box}
+:root{-webkit-tap-highlight-color:transparent;scroll-padding-top:12px}
+body{
+  --canvas:#f4f3ed;--paper:#fffefa;--tint:#e9efe8;--ink:#172822;--muted:#52635a;
+  --accent:#145e47;--rule:#d4dcd3;--grid:#dbe3db;
+  --guide-divider:var(--rule);--guide-heading:var(--tint);--guide-hover:var(--tint);
+  --guide-offset:16px;
+  --first:#147859;--second:#995012;--third:#3759aa;--fourth:#843977;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;
+  margin:0;color:var(--ink);background:var(--canvas);font:16px/1.67 var(--sans);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+a{color:var(--accent);text-underline-offset:.19em}
+a:hover,summary:hover{text-decoration:underline}
+:focus{outline:none}
+:where(a,summary):focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+.table-wrap:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+main{width:min(100% - 72px,1160px);margin:0 auto;padding:0 0 64px}
+h1,h2,h3,p,dl,dd,figure,ol,ul{margin:0}
+h1,h2,h3{line-height:1.21}
+h1{font-size:clamp(2rem,4.5vw,4rem);font-weight:760;letter-spacing:-.039em;text-wrap:balance}
+h2{font-size:1.25rem}
+h3{font-size:1.06rem;line-height:1.4}
+summary{cursor:pointer;color:var(--accent);font-size:.88rem;font-weight:680}
+summary::marker{color:var(--accent)}
+.mast{display:flex;min-height:60px;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--rule)}
+.mast b{font-weight:770;letter-spacing:.05em;font-size:1.02rem}
+.mast span{border-left:1px solid var(--rule);margin-left:10px;padding-left:10px;color:var(--muted);font-size:.74rem;letter-spacing:0;font-weight:610}
+.with-guide{display:grid;grid-template-columns:minmax(155px,192px) minmax(0,1fr);gap:clamp(19px,2.5vw,32px);align-items:start}
+.with-guide>article{min-width:0}
+html:not(.guide-ready) .with-guide{display:block}
+:is([id^="article-"],[id^="chapter-"],[id^="ref-"],#references,.source-item){scroll-margin-top:var(--guide-offset)}
+.intro{padding:28px 0 23px}
+.byline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 15px;margin-bottom:12px;color:var(--muted);font-size:.81rem;font-weight:560}
+.byline>span{color:var(--accent);font-weight:730}
+.byline time small{font-size:inherit}
+.lead{max-width:76ch;color:var(--muted);font-size:1rem;line-height:1.65;white-space:pre-line}
+.intro .lead{margin-top:13px}
+.abstract,.timing{font-size:.84rem;margin-top:6px}
+.abstract summary,.timing summary,.chart-data summary{width:fit-content;min-height:31px;padding:4px 4px 4px 0}
+.abstract p,.timing p{padding:9px 13px;background:var(--tint);border-radius:8px;white-space:pre-line}
+.notice{margin:0 0 15px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--tint);white-space:pre-line}
+.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;min-width:0}
+.figures>.chart:only-child{grid-column:1/-1}
+.chart{min-width:0;align-self:start;padding:18px 20px 10px;background:var(--paper);border:1px solid var(--rule);border-radius:15px}
+.chart header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.chart h2{font-size:1.1rem;line-height:1.4;letter-spacing:-.015em}
+.chart header>span{font-weight:650;color:var(--accent);font-size:.75rem;flex:0 0 auto}
+.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:.76rem}
+.legend li{display:flex;align-items:center;gap:7px}
+.legend i{width:15px;height:3px;background:var(--series);border-radius:2px}
+.series-1{--series:var(--first)}
+.series-2{--series:var(--second);--dash:7 5}
+.series-3{--series:var(--third);--dash:2 5}
+.series-4{--series:var(--fourth);--dash:10 4 2 4}
+.plot{display:block;width:100%;height:auto;margin:6px 0 4px;overflow:visible}
+.axis{fill:var(--muted);font-size:17px;font-weight:545}
+.guide,.zero{fill:none;stroke:var(--grid);vector-effect:non-scaling-stroke}
+.zero{stroke:var(--muted);opacity:.62}
+.line{stroke:var(--series);stroke-width:2.4;stroke-dasharray:var(--dash,none);stroke-linejoin:round;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.dot{fill:var(--paper);stroke:var(--series);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.bar{fill:var(--series)}
+.plot .bar:hover,.plot .dot:hover{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:9px 16px;color:var(--muted);font-size:.76rem;line-height:1.5}
+figcaption p:empty{display:none}
+.citations{font-size:.78rem;white-space:nowrap}
+.citations a{display:inline-flex;align-items:center;min-height:29px;min-width:23px;font-weight:700}
+.citations a:target,.chapter:target{background:var(--tint);border-radius:3px}
+.chart-data{margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));margin:16px 0 24px;
+  border-block:1px solid var(--rule);padding:11px 0;gap:6px 0;min-width:0}
+.metrics>div{min-width:0;padding:5px 11px 5px 15px;border-left:1px solid var(--rule)}
+.metrics>div:first-child{padding-left:0;border-left:none}
+.metrics dt{font-size:.78rem;color:var(--muted);line-height:1.4}
+.metrics dd{font-size:clamp(1.2rem,2.5vw,1.9rem);font-weight:755;letter-spacing:-.04em;line-height:1.28;margin:3px 0}
+.metrics small{display:block;color:var(--muted);font-size:.72rem;line-height:1.42}
+.reading{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:27px;align-items:start;margin-top:23px}
+.reading>:only-child{grid-column:1/-1}
+.story{min-width:0}
+.story>h2,#references>h2,.signals>h2{margin-bottom:13px}
+.chapter{display:grid;grid-template-columns:55px minmax(0,1fr);gap:12px;padding:17px 0;border-top:1px solid var(--rule)}
+.chapter h3{margin-bottom:7px}
+.chapter p,.signals p{white-space:pre-line}
+.chapter-no{font-size:.83rem;font-weight:720;color:var(--accent);padding-top:4px}
+.signals{min-width:0;background:var(--tint);padding:17px 18px;border-radius:12px}
+.signals ul{padding:0;list-style:none}
+.signals li+li{margin-top:11px;padding-top:11px;border-top:1px solid var(--rule)}
+.signals h3{font-size:.91rem}
+.signals p{font-size:.85rem;color:var(--muted);margin-top:5px}
+#references{margin:28px 0 0}
+.source-item{background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:6px 0}
+.source-item[open]{border-color:var(--accent)}
+.source-item summary{min-height:42px;padding:10px 13px}
+.source-item summary small{font-size:.79em;color:var(--muted);margin-left:8px;font-weight:510}
+.source-body{padding:0 13px 12px;font-size:.9rem}
+.source-body p{white-space:pre-line}
+.source-body nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.8rem;margin-top:8px}
+.table-wrap{max-height:390px;overflow:auto;border:1px solid var(--rule);border-radius:7px;margin:7px 0 4px}
+table{border-collapse:collapse;width:100%;min-width:max-content;font-size:.8rem;text-align:right}
+td,th{padding:6px 11px;border-bottom:1px solid var(--rule);white-space:normal;max-width:32ch}
+td:first-child,th:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--tint)}
+tr:last-child td{border-bottom:0}
+
+.feature .mast{border-bottom:2px solid var(--ink)}
+.feature h1{font-family:var(--serif);max-width:21em}
+.feature .intro{position:relative}
+.feature .figures{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.feature .chart:first-child{background:linear-gradient(147deg,#fefffc,var(--paper));border-top:3px solid var(--accent)}
+.feature .story{padding-right:3px}
+.feature .chapter{grid-template-columns:43px minmax(0,1fr)}
+
+.dashboard{
+  color-scheme:dark;--canvas:#0e1927;--paper:#152537;--tint:#1b3044;--ink:#f1f5f6;--muted:#b0c3cf;
+  --accent:#80ecd2;--rule:#344d60;--grid:#2c4153;
+  --first:#64dbbd;--second:#ffb875;--third:#9cadff;--fourth:#f59ed8;
+  background:radial-gradient(ellipse at 24% 0,#1d344b,var(--canvas) 690px)
+}
+.dashboard h1{font-size:clamp(1.95rem,3.6vw,3.2rem);max-width:25em}
+.dashboard .market-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,244px);gap:16px}
+.dashboard .market-panel>:only-child{grid-column:1/-1}
+.dashboard .chart{border-radius:11px}
+.dashboard .figures .chart{padding:15px 15px 9px}
+.dashboard .metrics{background:var(--tint);border:1px solid var(--rule);margin:0;padding:5px 13px;
+  border-radius:11px;align-self:start;display:grid;grid-template-columns:1fr}
+.dashboard .metrics>div{padding:8px 0;border:0;border-bottom:1px solid var(--rule)}
+.dashboard .metrics>div:last-child{border-bottom:0}
+.dashboard .metrics dd{color:var(--accent);font-variant-numeric:tabular-nums}
+.dashboard .chapter{grid-template-columns:32px minmax(0,1fr)}
+
+.brief{
+  --canvas:#f3f1fa;--paper:#fff;--tint:#ede7ff;--ink:#211b36;--muted:#554f69;
+  --accent:#5136a0;--rule:#d9d1e9;--grid:#e0d9ed;
+  --first:#6a45bf;--second:#9c4a10;--third:#087155;--fourth:#a03d76
+}
+.brief .brief-top{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:23px;align-items:start;
+  margin:18px 0 0;padding:25px;border-radius:17px;background:var(--paper);border:1px solid var(--rule)}
+.brief .brief-top>div:last-child{border-left:2px solid var(--accent);padding:4px 0 5px 14px}
+.brief h1{font-size:clamp(1.95rem,4vw,3.55rem)}
+.brief .brief-body{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);column-gap:22px;align-items:start}
+.brief .brief-body>.metrics{grid-column:1/-1;grid-row:1;margin-bottom:14px}
+.brief .brief-body>.story:only-child,.brief .brief-body:not(:has(.figures))>.story{grid-column:1/-1}
+.brief .brief-body:not(:has(.metrics))>.figures{margin-top:15px}
+.brief .figures{grid-template-columns:1fr;gap:11px}
+.brief .chart{box-shadow:0 4px 16px #211b3609}
+.brief .chapter{grid-template-columns:31px minmax(0,1fr)}
+.brief .brief-conditions{margin-top:7px}
+.brief .brief-conditions>summary{padding:3px 0}
+.brief .brief-conditions .signals{margin-top:6px}
+
+.evidence{
+  --canvas:#edf4f6;--paper:#fcfeff;--tint:#e3eef2;--ink:#162b33;--muted:#495f69;
+  --accent:#12617b;--rule:#cfdee4;--grid:#d6e4e8;
+  --first:#087a97;--second:#9f4a15;--third:#3c55ad;--fourth:#8b4170
+}
+.evidence .intro{padding-bottom:19px}
+.evidence h1{font-size:clamp(1.95rem,4.25vw,3.6rem);max-width:22em}
+.evidence .evidence-reading{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:23px}
+.evidence .chart{border-radius:11px}
+.evidence #references{margin-top:13px}
+
+@media(max-width:1050px){.dashboard .figures{grid-template-columns:1fr;gap:11px}}
+@media(max-width:930px){
+  main{width:calc(100% - 46px)}
+  .dashboard .market-panel{grid-template-columns:minmax(0,1fr) minmax(175px,210px)}
+  .dashboard .figures{grid-template-columns:1fr;gap:11px}
+}
+@media(max-width:790px){
+  body{--guide-offset:59px}
+  .with-guide{display:block}
+  #mobileTools{margin-bottom:12px}
+}
+@media(max-width:680px){
+  main{width:calc(100% - 32px);padding-bottom:34px}
+  .mast{min-height:52px}
+  .mast b{font-size:.98rem}
+  .mast span{font-size:.68rem;margin-left:6px;padding-left:6px}
+  .intro{padding:19px 0 14px}
+  h1,.dashboard h1,.brief h1,.evidence h1{font-size:clamp(1.8rem,6.7vw,2.35rem);line-height:1.17;letter-spacing:-.039em}
+  .byline{margin-bottom:7px;font-size:.73rem;gap:2px 9px}
+  .lead{font-size:.91rem;line-height:1.6}
+  .intro .lead{margin-top:7px}
+  .chart,.dashboard .figures .chart{padding:12px 11px 7px}
+  .chart h2{font-size:.99rem}
+  .chart-data summary,.abstract summary,.timing summary{min-height:36px}
+  .axis{font-size:21px}
+  figcaption{font-size:.71rem;flex-wrap:wrap}
+  .legend{font-size:.72rem}
+  .figures,.feature .figures,.reading,.dashboard .market-panel,.brief .brief-body,.evidence .evidence-reading{
+    grid-template-columns:minmax(0,1fr);gap:12px
+  }
+  .brief .brief-body>.metrics{grid-column:auto;grid-row:auto}
+  .brief .brief-body>.figures{margin-top:12px}
+  .metrics,.dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+  .metrics>div:first-child,.metrics>div:nth-child(odd){padding-left:4px;border-left:none}
+  .metrics dd{font-size:1.36rem}
+  .metrics small{font-size:.71rem}
+  .chapter,.feature .chapter,.dashboard .chapter,.brief .chapter{grid-template-columns:32px minmax(0,1fr);gap:7px;padding:12px 0}
+  .brief .brief-top{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:11px;padding:13px}
+  .brief .brief-top>div:last-child{padding-left:10px}
+}
+@media print{
+  body{--canvas:#fff;--paper:#fff;--ink:#101010;--muted:#303030;--accent:#134c3d;--rule:#bebebe;--grid:#dadada;--tint:#f2f2f2;color-scheme:light;background:#fff}
+  main{width:100%}.with-guide{display:block}.figures,.reading,.dashboard .market-panel,.evidence .evidence-reading{grid-template-columns:1fr}
+  .chart,.chapter,.source-item{break-inside:avoid}
+}
+
+[hidden]{display:none!important}
+:is(#guide,#panel,#mobileTools) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:is(#guide,#panel,#mobileTools) button:disabled{cursor:default;color:var(--muted)}
+:is(#guide,#panel) a{text-decoration:none}
+:is(#guide,#panel,#mobileTools) :is(a,button):focus{outline:none}
+:is(#guide,#panel,#mobileTools) :is(a,button):focus-visible{text-decoration:underline;text-underline-offset:.18em}
+html:not(.guide-ready) #side{display:none}
+#side{position:sticky;top:24px}
+#guide{display:flex;flex-direction:column;max-height:calc(100dvh - 46px);font-size:14px}
+#guide>div:first-child,#guide>div:last-child{border-top:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none;padding:7px 0;color:var(--muted);font-size:13px}
+#guide>div:last-child{border-top:1px solid var(--rule);margin-top:8px}
+#guide>div:first-child b{font:bold 18px var(--serif);color:var(--ink)}
+#guide>div>button{min-height:32px;font-weight:640}
+#rail{overflow:auto;scrollbar-width:thin}
+.navrow{display:flex;border-bottom:1px solid var(--guide-divider,#e7e4dc)}
+.navrow:has([aria-expanded=true]){border-color:transparent}
+.chapterLink{display:flex;align-items:center;flex:1;gap:8px;min-width:0;min-height:41px;padding:6px 7px;color:var(--ink);font-weight:580;font-size:14px;overflow-wrap:anywhere}
+.chapterLink small{min-width:22px;text-align:center;color:var(--muted);font-weight:520}
+#guide .chapterLink{padding-inline:0}
+#guide .chapterLink small{order:1;margin-left:auto;flex:none}
+#guide .chapterLink:only-child{padding-right:38px}
+.navrow button{width:38px;flex:none}
+.navrow i{display:inline-block;font:700 19px system-ui;color:var(--muted);transition:transform .17s}
+.navrow [aria-expanded=true] i{transform:rotate(90deg)}
+.subnav{border-left:1px solid var(--rule);margin:2px 0 8px 16px;padding-left:22px;animation:branch .18s ease-out}
+.subnav a{display:flex;align-items:center;min-height:33px;color:var(--muted);font-size:13px;position:relative}
+.subnav a:before{content:"";position:absolute;left:-22px;width:9px;border-top:1px solid var(--rule)}
+#guide [aria-current=true],#panel [aria-current=true],#guide [aria-current=true] small{color:var(--red,var(--accent));font-weight:740}
+.subnav a[aria-current=true]:before{width:16px;border-top:2px solid var(--red,var(--accent))}
+@media(hover:hover){#rail :is(button,a):hover,#panel .chapterLink:hover{background:var(--guide-hover,#eeeae1);text-decoration:none}}
+@keyframes branch{from{opacity:.4}}
+html:has(#panel[open]){overflow:hidden;scrollbar-gutter:var(--gutter,auto)}
+#panel{background:var(--paper);border:1px solid var(--rule);color:var(--ink);padding:0;width:min(420px,94vw);max-height:92dvh;border-radius:12px;box-shadow:0 18px 58px #17283a33}
+#panel::backdrop{background:#182d4066}
+#panel[open]{animation:branch .16s ease-out}
+#panel>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:5px 16px;background:var(--guide-heading,#efede5)}
+#panel>div:first-child button{font-size:24px;width:38px;min-height:37px}
+#panel:has(.art){width:96vw}
+#box{max-height:calc(92dvh - 50px);padding:15px 18px;overflow:auto}
+#box:has(.art){padding:0}
+#box #guide{max-height:calc(92dvh - 88px)}
+#box #guide>div:first-child{display:none}
+
+#panel.guide-drawer{
+  inset:0 auto 0 0;
+  margin:0;
+  width:min(360px,calc(100vw - 44px));
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  border-width:0 1px 0 0;
+  border-radius:0;
+  overflow:hidden;
+  box-shadow:10px 0 38px #17283a26;
+}
+#panel.guide-drawer[open]{
+  display:flex;
+  flex-direction:column;
+  animation:guide-in .24s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes guide-in{from{transform:translateX(-100%)}}
+#panel.guide-drawer>div:first-child{
+  flex:none;
+  padding-block-start:max(5px,env(safe-area-inset-top));
+  padding-inline-start:max(16px,env(safe-area-inset-left));
+}
+#panel.guide-drawer>div:first-child button{width:44px;min-height:44px}
+#panel.guide-drawer #box{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  max-height:none;
+  padding-block-end:max(15px,env(safe-area-inset-bottom));
+  padding-inline-start:max(18px,env(safe-area-inset-left));
+  overscroll-behavior:contain;
+}
+#panel.guide-drawer #guide{flex:1;min-height:0;max-height:none}
+#panel.guide-drawer #rail{flex:1;overscroll-behavior:contain}
+#box :is(p,.stamp){font-size:15px;margin:5px 0 13px}
+#mobileTools{display:none}
+@media(max-width:790px){
+ .guide-ready #side{display:none}
+ .guide-ready #mobileTools{display:flex;position:sticky;top:0;z-index:12;background:var(--paper);box-shadow:0 3px 12px #12233211;border-bottom:1px solid var(--rule);padding:0 var(--inset,0px);gap:12px}
+ #mobileTools button{min-height:43px;font-size:14px;font-weight:670}
+ #mobileTools button:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+ #mobileTools button:last-child{font-size:22px;padding:0 5px}
+ #guide .subnav a{min-height:37px}
+}
+@media(prefers-reduced-motion:reduce){#panel[open],#panel.guide-drawer[open],.subnav{animation:none}.navrow i{transition:none}}
+@media print{#side,#panel,#mobileTools{display:none!important}}
+</style><script id="hub-route">if(window===top && location.origin==="https://chentaoyu.github.io" && location.pathname.startsWith("/market-daily/reports/"))location.replace("/market-daily/?report=report-7cc53e9337db58d3c4c9dc82"+location.hash);</script></head><body class="brief"><main><header class="mast"><b>市场日报<span>研究文章</span></b></header><div class="brief-top" id="article-overview"><div class="title"><div class="byline"><span>观澜研报 · gh-1</span><time datetime="2026-12-06T13:50+08:00">2026-12-06 13:50 <small>北京时间截止</small></time></div><h1>美国10月核心PCE同比3.3%，9月和10月环比均为0.3%</h1><details class="timing"><summary>数据时点</summary><p>使用美国经济分析局2026年11月25日公布的10月估计，比较该公告中的9月和10月数据。</p></details></div><div><div class="lead">美国经济分析局公布的10月数据中，扣除食品和能源的PCE价格指数同比上涨3.3%，环比上涨0.3%。同一份公告列出的9月核心环比也是0.3%。同期总体PCE价格涨幅从9月环比0.5%降到10月0.3%。<details class="abstract"><summary>完整摘要</summary><p>美国经济分析局公布的10月数据中，扣除食品和能源的PCE价格指数同比上涨3.3%，环比上涨0.3%。同一份公告列出的9月核心环比也是0.3%。同期总体PCE价格涨幅从9月环比0.5%降到10月0.3%。用同一份公告对照这两个月，可以辨认总体和核心口径的不同变化。</p></details></div><details class="brief-conditions"><summary>判断与验证</summary><aside class="signals" id="article-signals"><h2>判断与验证</h2><ul><li><h3>核对条件</h3><p>在11月数据发布后，用同一发布版本比较两个月的核心环比。若历史估计发生修订，按新版重新计算。</p></li></ul></aside></details></div></div><div id="mobileTools"><button type="button" data-tool="guide" aria-haspopup="dialog" aria-expanded="false">论证导读</button><button type="button" data-tool="back" disabled>↶ 原处</button><button type="button" data-tool="next" aria-label="下一章">↓</button></div><div class="with-guide"><aside id="side"><nav id="guide" aria-label="论证导读"><div><b>论证导读</b><button type="button" data-tool="all" aria-haspopup="dialog" aria-expanded="false">全篇</button></div><div id="rail"></div><div><button type="button" data-tool="back" disabled>↶ 返回原处</button><span id="percent"></span></div></nav></aside><article><div class="brief-body"><section class="figures" id="article-charts" aria-label="图表"><figure class="chart" id="article-chart-1"><header><h2>总体与核心PCE环比对照</h2><span>%</span></header><ul class="legend"><li><i class="series-1" aria-hidden="true"></i>总体PCE</li><li><i class="series-2" aria-hidden="true"></i>核心PCE</li></ul><svg viewBox="0 0 600 95" class="plot" role="img" aria-label="总体与核心PCE环比对照"><title>总体与核心PCE环比对照 · %</title><path class="zero" d="M138.00 12V62"/><text class="axis" x="138.00" y="87" text-anchor="middle">0</text><path class="guide" d="M283.00 12V62"/><text class="axis" x="283.00" y="87" text-anchor="middle">0.2</text><path class="guide" d="M428.00 12V62"/><text class="axis" x="428.00" y="87" text-anchor="middle">0.4</text><path class="guide" d="M573.00 12V62"/><text class="axis" x="573.00" y="87" text-anchor="middle">0.6</text><text class="axis" x="125" y="29.50" text-anchor="end">9月</text><rect class="bar series-1" x="138.00" y="15.00" width="362.50" height="7.50" rx="2"><title>9月 · 总体PCE · 0.5 %</title></rect><rect class="bar series-2" x="138.00" y="24.50" width="217.50" height="7.50" rx="2"><title>9月 · 核心PCE · 0.3 %</title></rect><text class="axis" x="125" y="54.50" text-anchor="end">10月</text><rect class="bar series-1" x="138.00" y="40.00" width="217.50" height="7.50" rx="2"><title>10月 · 总体PCE · 0.3 %</title></rect><rect class="bar series-2" x="138.00" y="49.50" width="217.50" height="7.50" rx="2"><title>10月 · 核心PCE · 0.3 %</title></rect></svg><figcaption><p>对比同一份美国经济分析局公告所列的两个月份，均为价格指数环比。</p><div class="citations"><a href="#source-1" id="ref-1-1" data-reference aria-label="引用来源 1">[1]</a></div></figcaption><details class="chart-data"><summary>图表数据</summary><div class="table-wrap" tabindex="0" role="region" aria-label="图表数据"><table><thead><tr><th scope="col">日期 / 类别</th><th scope="col">总体PCE（%）</th><th scope="col">核心PCE（%）</th></tr></thead><tbody><tr><td>9月</td><td>0.5</td><td>0.3</td></tr><tr><td>10月</td><td>0.3</td><td>0.3</td></tr></tbody></table></div></details></figure></section><dl class="metrics" id="article-metrics" aria-label="关键指标"><div><dt>10月核心PCE同比</dt><dd>3.3%</dd><small>扣除食品和能源</small></div><div><dt>10月核心PCE环比</dt><dd>0.3%</dd><small>9月公布值同为0.3%</small></div><div><dt>10月总体PCE环比</dt><dd>0.3%</dd><small>9月为0.5%</small></div></dl><section class="story" id="story"><h2>正文</h2><section class="chapter" id="chapter-1"><span class="chapter-no">01</span><div><h3>同一份公告中的两种口径</h3><p>10月总体PCE价格指数同比上涨3.8%，核心涨幅为3.3%。看月度变化，总体指数环比涨幅从9月0.5%降至10月0.3%，核心指数两个月均为0.3%。因此，这份公告显示总体环比放缓，核心环比在公告精度下持平。</p><div class="citations"><a href="#source-1" id="ref-1-2" data-reference aria-label="引用来源 1">[1]</a></div></div></section><section class="chapter" id="chapter-2"><span class="chapter-no">02</span><div><h3>两个月的对照能说明什么</h3><p>同比累计了不同月份的价格变化，环比只比较相邻两个月。10月核心同比达到3.3%，这个同比水平本身无法说明10月较9月加速。两个月的公告读数也不足以判断持续趋势，食品和能源对总体指数的贡献仍须查分项。</p><div class="citations"><a href="#source-1" id="ref-1-3" data-reference aria-label="引用来源 1">[1]</a></div></div></section><section class="chapter" id="chapter-3"><span class="chapter-no">03</span><div><h3>下一期如何复核</h3><p>经济分析局安排在12月23日美东时间08:30发布11月数据，对应北京时间21:30。届时用同一版本的月度表重核10月和11月核心环比，并关注是否修订之前的读数。</p><div class="citations"><a href="#source-1" id="ref-1-4" data-reference aria-label="引用来源 1">[1]</a></div></div></section></section></div><section id="references"><h2>引用来源与数据</h2><details class="source-item" id="source-1"><summary><span>[1] 美国经济分析局 · 2026年10月个人收入与支出公告</span><small>www.bea.gov</small></summary><div class="source-body"><p>美国经济分析局2026年11月25日公告的价格指数段落和表格。核心口径扣除食品与能源。环比与上月相比，同比与上年同月相比。数值采用公告显示的一位小数。</p><div class="table-wrap" tabindex="0" role="region" aria-label="引用数据"><table><thead><tr><th scope="col">价格指数</th><th scope="col">2026-09 环比（%）</th><th scope="col">2026-10 环比（%）</th><th scope="col">2026-10 同比（%）</th></tr></thead><tbody><tr><td>核心PCE</td><td>0.3</td><td>0.3</td><td>3.3</td></tr><tr><td>总体PCE</td><td>0.5</td><td>0.3</td><td>3.8</td></tr></tbody></table></div><nav><a class="return-ref" href="#ref-1-1">↑ 返回引用处</a><a href="https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026" rel="noreferrer">查看原文 ↗</a></nav></div></details></section></article></div></main><dialog id="panel" aria-labelledby="panelTitle"><div><b id="panelTitle" tabindex="-1" autofocus></b><button type="button" aria-label="关闭">×</button></div><div id="box"></div></dialog><script id="article-guide-data" type="application/json">[["article-overview","文章摘要","首",[]],["article-charts","图表","01",[["article-chart-1","总体与核心PCE环比对照"]]],["article-metrics","关键指标","02",[]],["chapter-1","同一份公告中的两种口径","03",[]],["chapter-2","两个月的对照能说明什么","04",[]],["chapter-3","下一期如何复核","05",[]],["article-signals","判断与验证","06",[]],["references","引用来源","引",[]]]</script><script>
+const reportGuide = (() => {
+  const el = id => document.getElementById(id);
+  const nav = el('guide'), rail = el('rail'), side = el('side');
+  const modal = el('panel'), box = el('box'), heading = el('panelTitle');
+  const toolbar = el('mobileTools');
+  const rows = JSON.parse(el('article-guide-data').textContent);
+  const create = (tag, name, value) => {
+    const node = document.createElement(tag);
+    if (name) node.className = name;
+    if (value) node.textContent = value;
+    return node;
+  };
+  const link = (id, label, mark) => {
+    const anchor = create('a', mark ? 'chapterLink' : '', label);
+    anchor.href = '#' + id;
+    if (mark) anchor.prepend(create('small', '', mark));
+    return anchor;
+  };
+  rail.replaceChildren();
+  for (const [id, label, mark, parts] of rows) {
+    if (!el(id)) continue;
+    const group = create('div'), row = create('div', 'navrow');
+    row.append(link(id, label, mark));
+    group.append(row);
+    if (parts.length) {
+      const branch = create('div', 'subnav');
+      branch.id = 'sub-' + id;
+      branch.hidden = true;
+      for (const [target, name] of parts) if (el(target)) branch.append(link(target, name));
+      if (branch.children.length) {
+        const toggle = create('button');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-controls', branch.id);
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', label + '的小节');
+        const icon = create('i', '', '›');
+        icon.setAttribute('aria-hidden', 'true');
+        toggle.append(icon);
+        row.append(toggle);
+        group.append(branch);
+      }
+    }
+    rail.append(group);
+  }
+
+  const links = [...rail.querySelectorAll('a')];
+  const chapters = [...rail.querySelectorAll('.chapterLink')];
+  const toggles = [...rail.querySelectorAll('[aria-controls]')];
+  let active, part, branch, trigger;
+
+  function reveal(row) {
+    if (!rail.offsetHeight || !row) return;
+    const r = row.getBoundingClientRect(), b = rail.getBoundingClientRect();
+    if (r.top < b.top) rail.scrollTop += r.top - b.top;
+    else if (r.bottom > b.bottom) rail.scrollTop += Math.min(r.top - b.top, r.bottom - b.bottom);
+  }
+  function expand(id) {
+    branch = id;
+    for (const toggle of toggles) {
+      const target = el(toggle.getAttribute('aria-controls'));
+      const open = target.id === 'sub-' + id;
+      toggle.setAttribute('aria-expanded', String(open));
+      target.hidden = !open;
+    }
+  }
+  function select(id, target = id, force = false) {
+    if (force || active !== id) expand(id);
+    if (force || active !== id || part !== target) {
+      active = id;
+      part = target;
+      for (const anchor of links) {
+        anchor.setAttribute('aria-current', String(anchor.hash === '#' + id || anchor.hash === '#' + target));
+      }
+      const match = rows.find(row => row[0] === id);
+      if (match) toolbar.firstElementChild.textContent = '导读 · ' + match[1];
+      if (!modal.open) reveal(links.find(anchor => anchor.hash === '#' + target));
+    }
+  }
+  function show(button, title, contents, isGuide = false) {
+    modal.classList.toggle('guide-drawer', isGuide);
+    trigger = button;
+    document.documentElement.style.setProperty('--gutter', innerWidth > document.documentElement.clientWidth ? 'stable' : 'auto');
+    heading.textContent = title;
+    box.replaceChildren(contents);
+    box.scrollTop = 0;
+    if (!modal.open) modal.showModal();
+    button.setAttribute('aria-expanded', 'true');
+    if (contents === nav) reveal(links.find(anchor => anchor.hash === '#' + part));
+  }
+  function close() {
+    if (!modal.open) return;
+    modal.close();
+    if (box.contains(nav)) side.append(nav);
+    box.replaceChildren();
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus({preventScroll:true});
+  }
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('button[aria-controls]');
+    if (!button) return;
+    const id = button.getAttribute('aria-controls').slice(4);
+    expand(id === branch ? null : id);
+    reveal(button.parentElement.parentElement);
+  });
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('[data-tool="guide"],[data-tool="all"]');
+    if (!button) return;
+    if (button.dataset.tool === 'guide') {
+      show(button, '论证导读', nav, true);
+    } else {
+      const all = create('div');
+      all.append(...chapters.map(anchor => anchor.cloneNode(true)));
+      show(button, '全篇章节', all, true);
+    }
+  });
+  modal.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  modal.addEventListener('click', event => {
+    if (event.target === modal || event.target === modal.querySelector('button[aria-label="关闭"]')) close();
+  });
+  document.documentElement.classList.add('guide-ready');
+  return {modal, toolbar, chapters, select, show, close};
+})();
+
+(() => {
+const {chapters, toolbar, modal, close} = reportGuide;
+const places = chapters.map(link => document.getElementById(link.hash.slice(1)));
+const trail = [];
+let current = places[0], pending;
+
+function update() {
+  const edge = toolbar.offsetHeight + 20;
+  current = places[0];
+  let nearest = -Infinity;
+  for (const place of places) {
+    const top = place.getBoundingClientRect().top;
+    if (top <= edge && top > nearest) { current = place; nearest = top; }
+  }
+  reportGuide.select(current.id);
+  toolbar.lastElementChild.disabled = current === places.at(-1);
+  const end = document.documentElement.scrollHeight - innerHeight;
+  document.getElementById("percent").textContent = (end > 0 ? Math.round(scrollY / end * 100) : 0) + "%";
+  for (const button of document.querySelectorAll('[data-tool="back"]')) button.disabled = !trail.length;
+}
+function refresh() {
+  if (pending) return;
+  pending = requestAnimationFrame(() => { pending = 0; update(); });
+}
+function jump(target) {
+  close();
+  const before = scrollY;
+  for (let node = target; node; node = node.parentElement) {
+    if (node.matches("details")) node.open = true;
+  }
+  target.scrollIntoView();
+  if (before !== scrollY) {
+    trail.push(before);
+    if (trail.length > 30) trail.shift();
+  }
+  update();
+}
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const guideLink = event.target.closest('#guide a[href^="#"],#panel a[href^="#"]');
+  if (guideLink) {
+    const target = document.getElementById(guideLink.hash.slice(1));
+    if (target) { event.preventDefault(); jump(target); }
+    return;
+  }
+  const tool = event.target.closest('[data-tool="back"],[data-tool="next"]');
+  if (tool) {
+    if (tool.dataset.tool === "next") {
+      const next = places[places.indexOf(current) + 1];
+      if (next) jump(next);
+    } else if (trail.length) {
+      close();
+      scrollTo(0, trail.pop());
+      update();
+    }
+    return;
+  }
+  const citation = event.target.closest("a[data-reference]");
+  if (!citation) return;
+  const source = document.getElementById(citation.hash.slice(1));
+  if (!source) return;
+  source.querySelector(".return-ref").href = "#" + citation.id;
+  source.open = true;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal.open) {
+    event.preventDefault();
+    close();
+  }
+});
+function revealSource() {
+  const source = document.getElementById(location.hash.slice(1));
+  if (source?.classList.contains("source-item")) {
+    source.open = true;
+    source.scrollIntoView();
+  }
+}
+addEventListener("hashchange", revealSource);
+revealSource();
+addEventListener("scroll", refresh, {passive:true});
+new ResizeObserver(refresh).observe(document.querySelector("main"));
+update();
+})();
+</script></body></html>
