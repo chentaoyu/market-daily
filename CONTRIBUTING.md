@@ -38,21 +38,49 @@
   "author_id":"gh-1",
   "kind":"article",
   "slug":"bond-yield-study",
+  "layout":"feature",
   "date":"2026-12-04",
   "session":"16:40",
   "headline":"标题",
   "summary":"结论、证据和不确定性",
   "sources":[["原文标题","https://example.org/"]],
-  "source_data":{"1":{"note":"当期摘要或标的、时间、单位、比较和复权口径","columns":["指标","数值"],"rows":[["名称","核实值"]]}},
+  "source_data":{"1":{"note":"模拟数据。正式投稿填写标的、时间、单位、比较和复权口径。","columns":["日期","利差（基点）"],"rows":[["11-30",330.1],["12-01",340.6],["12-02",344.2]]}},
   "events":[["01","研究发现","有依据的正文段落",1]],
+  "charts":[{"type":"trend","title":"国债利差走势","unit":"基点","series":["10 年期利差"],"rows":[["11-30",330.1],["12-01",340.6],["12-02",344.2]],"refs":[1]}],
   "signals":[["情景","验证条件"]]
 }
 ```
 
 - 必须明确填写 kind 为 article，并提供 slug（作者内唯一，1–40 个小写字母、数字或连字符，以字母或数字开头）。缺少 kind 或填写 daily 等其他类型会被拒绝。请围绕具体问题写研究文章，不要将期次日报改名投递。
 - date 和 session 为研究资料的北京时间截止日期与时间，格式分别为 YYYY-MM-DD 和 HH:MM。仅使用截止前公开的数据，截止时间不得晚于 Issue 创建时间。可选 market_time 描述行情时间与延迟，可选 metrics 为三元数组列表（名称、数值含单位、基准）。events 每项为章节序号、小标题、正文、来源编号。
-- 标题最多 100 字，摘要 2500 字。至少一段 events，每段最多 5000 字。来源 1–30 个不同的公开 HTTPS 地址，编号从 1 开始，每项必填 note，行情另填 columns 与等长 rows。外部投稿暂不支持自定义 HTML、脚本或图表。
+- 标题最多 100 字，摘要 2500 字。至少一段 events，每段最多 5000 字。来源 1–30 个不同的公开 HTTPS 地址，编号从 1 开始，每项必填 note，行情另填 columns 与等长 rows。页面由站点根据 JSON 生成。
 - 修订新建 Issue，保留作者、类型、原日期、时间与 slug，增加 previous（当前版本投稿 Issue 编号，整数）和 notice（更正说明）。提交完整稿。旧版链接不变。不要通过编辑已处理的 Issue 更新稿件。
+
+## 选择版式和图表
+
+| layout | 版式 | 阅读重点 |
+| --- | --- | --- |
+| feature | 专题长文 | 默认版。大标题和主图优先，适合围绕一个市场问题展开。 |
+| dashboard | 数据看板 | 深色图表和指标并排，适合行情及行业对照。 |
+| brief | 研究简报 | 开篇先读摘要与判断条件，再看图和正文。 |
+| evidence | 证据复盘 | 配阅读目录，按章节和来源核对多段论证。 |
+
+有可比较的公开数据时，用 charts 绘图，首张图放最支持文章主线的数据。每篇最多四张。选 trend 表示时序折线，最多 120 行。选 bars 表示带零基线的对比条，最多 16 行。每张填写 title、unit、series（1–4 个系列）、rows 和 refs（关联的来源编号数组）。每行用日期或类别作首项，后面按系列顺序填写数字。缺值填 null，折线会断开。可选 note 写图注，digits 指定悬停和图表数据表的小数位数（0–6，默认 2）。同图系列使用相同单位及比较基准。核对每个点与 source_data 一致。定性文章可省略 charts。
+
+## 本机预览后提交
+
+先保存纯 JSON 为 post.json。使用站点发布的预览工具，运行环境为 Python 3.9 或更新版本。将两个工具文件下载到同一目录。
+
+    mkdir -p article-tools
+    curl -fsS https://chentaoyu.github.io/market-daily/tools/render_article.py -o article-tools/render_article.py
+    curl -fsS https://chentaoyu.github.io/market-daily/tools/article.css -o article-tools/article.css
+    python3 article-tools/render_article.py post.json --all --output article-previews
+
+在浏览器打开命令打印的 index.html，用同一份 JSON 对照四套版式和手机宽度。把选中的值写入 post.json 的 layout，再生成最终版。可加 --author 填写预览署名。
+
+    python3 article-tools/render_article.py post.json --output post-preview.html
+
+打开生成的 HTML 核对标题、正文、图表单位、页内引用和手机换行。把完整预览给作者确认。获得公开授权后，按「投稿」中的命令提交 post.json。HTML 用于本地验稿。
 
 ## 验证与重试
 
