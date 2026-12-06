@@ -213,7 +213,7 @@
       dialog.close();
       if (location.hash === '#join') history.replaceState(history.state,'',location.pathname+location.search);
       const target = trigger?.getClientRects().length && !trigger.closest('[inert]') ? trigger :
-        document.querySelector('#directory.open #shut, header:not([inert]) .join');
+        document.querySelector('#directory.open .rail-head h2, header:not([inert]) .join');
       target?.focus({preventScroll:true});
     }
     function transition(out) {
