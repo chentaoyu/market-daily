@@ -359,6 +359,7 @@ function chart(container, rows, names) {
 
   const list = document.querySelector("main");
   const reader = document.getElementById("reader");
+  reader.tabIndex = -1;
   const back = document.getElementById("timeline-link");
   const edition = document.getElementById("edition");
   const count = document.getElementById("read-count");
@@ -648,7 +649,7 @@ function chart(container, rows, names) {
     incoming.className='';
     reader.classList.remove('pending');
     count.textContent=card.querySelector('.pv').textContent;
-    back.focus({preventScroll:true});
+    reader.focus({preventScroll:true});
     marketVisits('hit',id).then(value=>{
       updateViews(id,value);
       if(frame===incoming)count.textContent='阅读 '+value+' 次';
