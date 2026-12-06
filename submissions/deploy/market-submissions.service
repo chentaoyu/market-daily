@@ -1,0 +1,23 @@
+[Unit]
+Description=Market Daily submission inbox
+After=network.target
+
+[Service]
+Type=simple
+User=market-submissions
+Group=market-submissions
+WorkingDirectory=/opt/market-submissions
+ExecStart=/opt/market-submissions/.venv/bin/python -B -m submissions.app
+Environment=MARKET_SUBMISSIONS_ORIGIN=https://stock.taomars.com
+StateDirectory=market-submissions
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

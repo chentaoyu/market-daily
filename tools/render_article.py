@@ -189,23 +189,25 @@ def chart_check(charts, sources):
         require(any(value is not None for row in rows for value in row[1:]), "图表至少需要一个有效数值")
 
 
-def parse(raw):
+def parse(raw, *, registered_author=True):
     require(isinstance(raw, str) and 0 < len(raw) <= LIMIT, "稿件正文上限为 48000 字符")
     doc = json.loads(raw)
     json.dumps(doc, ensure_ascii=False, allow_nan=False).encode()
-    validate(doc)
+    validate(doc, registered_author=registered_author)
     return doc
 
 
-def validate(doc):
+def validate(doc, *, registered_author=True):
     require(isinstance(doc, dict) and doc.get("kind") == "article",
             "Agent 投稿仅接受研究文章（kind=article），不接收日报及其修订")
     slug = doc.get("slug")
     require(isinstance(slug, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,39}", slug),
             "请填写作者内唯一的文章 slug（1–40 个小写字母、数字或连字符，以字母或数字开头）")
-    require(set(doc) <= FIELDS, "存在未知字段")
-    key = doc.get("author_id")
-    require(isinstance(key, str) and re.fullmatch(r"gh-[1-9][0-9]{0,18}", key), "作者标识须使用 gh-申请编号")
+    fields = FIELDS if registered_author else FIELDS - {"author_id", "previous"}
+    require(set(doc) <= fields, "存在未知字段")
+    if registered_author:
+        key = doc.get("author_id")
+        require(isinstance(key, str) and re.fullmatch(r"gh-[1-9][0-9]{0,18}", key), "作者标识须使用 gh-申请编号")
     require(isinstance(doc.get("layout", DEFAULT_LAYOUT), str)
             and doc.get("layout", DEFAULT_LAYOUT) in LAYOUTS, "layout 须为 feature、dashboard、brief 或 evidence")
     date, session = doc.get("date"), doc.get("session")
@@ -397,11 +399,11 @@ def figures(charts, cite):
     return '<section class="figures" id="article-charts" aria-label="图表">' + "".join(parts) + "</section>" if parts else ""
 
 
-def render(doc, author=None, layout=None):
-    validate(doc)
+def render(doc, author=None, layout=None, *, registered_author=True):
+    validate(doc, registered_author=registered_author)
     layout = layout if layout is not None else doc.get("layout", DEFAULT_LAYOUT)
     require(isinstance(layout, str) and layout in LAYOUTS, "未知版式")
-    author = text(author or doc["author_id"], 75)
+    author = text(author or doc.get("author_id"), 75)
     cutoff = f'{doc["date"]} {doc["session"]}'
     headline = escape(doc["headline"].strip())
     refs_used = {}
@@ -551,10 +553,16 @@ def main():
     if args.all and args.layout:
         cli.error("--all 与 --layout 分别用于比较全部版式或预览单一版式")
     try:
-        doc = parse(args.draft.read_text(encoding="utf-8"))
+        raw = args.draft.read_text(encoding="utf-8")
+        payload = json.loads(raw)
+        api_draft = isinstance(payload, dict) and "article" in payload
+        author = (args.author or payload.get("author")) if api_draft else args.author
+        if api_draft:
+            raw = json.dumps(payload["article"], ensure_ascii=False, separators=(",", ":"))
+        doc = parse(raw, registered_author=not api_draft)
         if args.all:
             directory = args.output or Path("article-previews")
-            pages = {key: render(doc, args.author, key) for key in LAYOUTS}
+            pages = {key: render(doc, author, key, registered_author=not api_draft) for key in LAYOUTS}
             paths = {key: f"{index:02d}-{key}.html" for index, key in enumerate(LAYOUTS, 1)}
             require(all((directory / name).resolve() != args.draft.resolve() for name in [*paths.values(), "index.html"]),
                     "HTML 预览请使用独立路径")
@@ -566,7 +574,7 @@ def main():
         else:
             output = args.output or args.draft.with_suffix(".html")
             require(output.resolve() != args.draft.resolve(), "HTML 预览请使用独立路径")
-            page = render(doc, args.author, args.layout)
+            page = render(doc, author, args.layout, registered_author=not api_draft)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(page, encoding="utf-8")
     except (OSError, ValueError) as error:

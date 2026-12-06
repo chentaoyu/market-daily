@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}管理员登录{% endblock %}
+{% block content %}
+<section class="panel narrow" aria-labelledby="title">
+  <h1 id="title">管理员登录</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="username">账号</label>
+    <input id="username" name="username" maxlength="96" autocomplete="username" required>
+    <label for="password">密码</label>
+    <input id="password" name="password" type="password" maxlength="256" autocomplete="current-password" required>
+    <button class="action" type="submit">登录</button>
+  </form>
+</section>
+{% endblock %}
