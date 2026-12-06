@@ -8,7 +8,10 @@ header{display:flex;justify-content:space-between;align-items:center;padding:21p
 .mark{display:grid;place-items:center;background:var(--ink);color:#e7c394;width:29px;height:29px;border-radius:6px;font:21px/1 system-ui}
 a{color:var(--blue);text-underline-offset:3px}
 #save{font-size:12px;text-decoration:none;border:1px solid #c5cfcd;border-radius:5px;padding:5px 10px;background:#fffefa;color:#29495b}
-#save:hover,summary:hover{color:#08729a}a:focus-visible,summary:focus-visible{outline:3px solid #df9836;outline-offset:3px}
+#save:hover,summary:hover{color:#08729a}
+:root{-webkit-tap-highlight-color:transparent}
+:focus{outline:none}
+:where(a,button,summary):focus-visible{text-decoration:underline;text-underline-offset:.18em}
 .intro{padding:24px 0 18px}.stamp{font-size:12px;color:var(--muted);font-weight:540;letter-spacing:.02em}
 .stamp i{display:inline-block;vertical-align:middle;width:3px;height:3px;border-radius:100%;background:#88969b;margin:0 5px}
 h1,h2,p,figure{margin:0}h1{font-size:clamp(27px,4.1vw,44px);letter-spacing:-.055em;line-height:1.25;margin:9px 0 7px;font-weight:760;text-wrap:balance}
