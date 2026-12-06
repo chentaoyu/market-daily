@@ -14,15 +14,17 @@ from urllib.parse import urlsplit
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.exceptions import HTTPException
 
+from submissions.publication_keys import RECEIPT, publication_target
 from tools.render_article import LIMIT, Invalid, validate
 
 ROOT = Path(__file__).resolve().parent
 PAGE_SIZE = 30
 LOGIN_LIFETIME = 8 * 3600
 BEIJING = timezone(timedelta(hours=8))
-RECEIPT = re.compile(r"[0-9a-f]{24}")
 REQUEST_KEY = re.compile(r"[0-9a-f]{32}")
 EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+")
+STATUS_LABELS = {"pending": "待审核", "approved": "待上架", "published": "已上架", "rejected": "已拒绝"}
+PUBLICATION_PAGE = 10
 
 
 def credential_digest(username, password, salt):
@@ -65,6 +67,7 @@ def create_app():
         MAX_FORM_MEMORY_SIZE=512 * 1024,
         MAX_FORM_PARTS=12,
     )
+    app.add_template_global(STATUS_LABELS, "status_labels")
 
     def connect():
         db = sqlite3.connect(database, timeout=5)
@@ -90,6 +93,22 @@ def create_app():
                 receipt TEXT NOT NULL UNIQUE REFERENCES submissions(id),
                 payload_digest TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS submission_reviews (
+                receipt TEXT PRIMARY KEY REFERENCES submissions(id),
+                status TEXT NOT NULL CHECK (status IN ('approved', 'published', 'rejected')),
+                reviewed INTEGER NOT NULL,
+                reason TEXT NOT NULL,
+                published INTEGER,
+                CHECK ((status = 'published') = (published IS NOT NULL))
+            );
+            CREATE INDEX IF NOT EXISTS review_queue ON submission_reviews(status, receipt);
+            CREATE VIEW IF NOT EXISTS inbox_entries AS
+                SELECT submissions.*, submission_requests.receipt IS NOT NULL AS structured,
+                       COALESCE(submission_reviews.status, 'pending') AS status,
+                       submission_reviews.reviewed, submission_reviews.reason, submission_reviews.published
+                FROM submissions
+                LEFT JOIN submission_requests ON submissions.id = submission_requests.receipt
+                LEFT JOIN submission_reviews ON submissions.id = submission_reviews.receipt;
             CREATE TABLE IF NOT EXISTS admin_sessions (
                 token TEXT PRIMARY KEY,
                 expires INTEGER NOT NULL
@@ -146,11 +165,13 @@ def create_app():
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
         return response
 
-    def reserve_attempt(db, scope, maximum, seconds):
+    def attempt_identity():
         address = request.remote_addr or ""
         if address in ("127.0.0.1", "::1"):
             address = request.headers.get("X-Real-IP", address)
-        key = hmac.new(secret, address.encode(), hashlib.sha256).hexdigest()
+        return hmac.new(secret, address.encode(), hashlib.sha256).hexdigest()
+
+    def reserve_attempt(db, scope, key, maximum, seconds):
         now = int(time.time())
         db.execute("DELETE FROM limits WHERE expires <= ?", (now,))
         return db.execute(
@@ -219,7 +240,7 @@ def create_app():
                 if not hmac.compare_digest(existing["payload_digest"], payload_digest):
                     return jsonify(error="该 Idempotency-Key 已用于另一份稿件。"), 409
                 return jsonify(receipt=public_receipt(existing["receipt"]), status="received")
-            if not reserve_attempt(db, "submit", 12, 3600):
+            if not reserve_attempt(db, "submit", attempt_identity(), 12, 3600):
                 return jsonify(error="提交较频繁，请稍后使用原 Idempotency-Key 重试。"), 429, {"Retry-After": "3600"}
             receipt = secrets.token_hex(12)
             db.execute(
@@ -257,7 +278,8 @@ def create_app():
         last = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
         page = max(1, min(last, request.args.get("page", 1, type=int)))
         rows = db.execute(
-            "SELECT id, received, title, author FROM submissions ORDER BY received DESC, id DESC LIMIT ? OFFSET ?",
+            """SELECT id, received, title, author, status, reviewed, published FROM inbox_entries
+               ORDER BY received DESC, id DESC LIMIT ? OFFSET ?""",
             (PAGE_SIZE, (page - 1) * PAGE_SIZE),
         ).fetchall()
         return rows, total, page, last
@@ -273,11 +295,13 @@ def create_app():
     def login():
         check_csrf()
         db = inbox_db()
+        identity = attempt_identity()
         with db:
             db.execute("BEGIN IMMEDIATE")
-            allowed = reserve_attempt(db, "login", 8, 900)
-        if not allowed:
-            return login_form("登录尝试较频繁，请稍后再试。"), 429
+            if not reserve_attempt(db, "login", identity, 8, 900):
+                return login_form("登录尝试较频繁，请稍后再试。"), 429
+            expires = db.execute("SELECT expires FROM limits WHERE scope = 'login' AND identity = ?",
+                                 (identity,)).fetchone()["expires"]
         username, password = request.form.get("username", ""), request.form.get("password", "")
         if (
             not 1 <= len(username) <= 96 or not 1 <= len(password) <= 256
@@ -289,6 +313,11 @@ def create_app():
         token = secrets.token_urlsafe(32)
         now = int(time.time())
         with db:
+            db.execute(
+                """UPDATE limits SET attempts = attempts - 1
+                   WHERE scope = 'login' AND identity = ? AND expires = ? AND attempts > 0""",
+                (identity, expires),
+            )
             db.execute("DELETE FROM admin_sessions WHERE expires <= ?", (now,))
             if session.get("admin"):
                 db.execute("DELETE FROM admin_sessions WHERE token = ?", (digest(session["admin"]),))
@@ -312,34 +341,67 @@ def create_app():
         value = receipt.lower().removeprefix("md-")
         if not RECEIPT.fullmatch(value):
             abort(404)
-        row = inbox_db().execute(
-            """SELECT submissions.*, submission_requests.receipt IS NOT NULL AS structured
-               FROM submissions LEFT JOIN submission_requests ON submissions.id = submission_requests.receipt
-               WHERE submissions.id = ?""",
-            (value,),
-        ).fetchone()
+        row = inbox_db().execute("SELECT * FROM inbox_entries WHERE id = ?", (value,)).fetchone()
         if row is None:
             abort(404)
         return row
+
+    def published_url(receipt):
+        return origin + "/?report=" + publication_target(receipt)[1]
+
+    def submission_page(row, error=None):
+        article = json.loads(row["body"]) if row["structured"] else None
+        return render_template(
+            "detail.html", row=row, article=article, receipt=public_receipt(row["id"]), csrf=csrf_token(), error=error,
+            article_json=json.dumps(article, ensure_ascii=False, indent=2) if article else None,
+            published_url=published_url(row["id"]) if row["status"] == "published" else None,
+        )
 
     @app.get("/admin/submissions/<receipt>")
     def detail(receipt):
         if not authenticated():
             return redirect(url_for("admin"), code=303)
-        row = find_submission(receipt)
-        article = json.loads(row["body"]) if row["structured"] else None
-        return render_template(
-            "detail.html", row=row, article=article, receipt=public_receipt(row["id"]), csrf=csrf_token(),
-            article_json=json.dumps(article, ensure_ascii=False, indent=2) if article else None,
-        )
+        return submission_page(find_submission(receipt))
+
+    @app.post("/admin/submissions/<receipt>/review")
+    def review(receipt):
+        if not authenticated():
+            abort(401)
+        check_csrf()
+        decision = request.form.get("decision")
+        reason = request.form.get("reason", "").strip() if decision == "rejected" else ""
+        if decision not in ("approved", "rejected") or len(reason) > 600:
+            abort(400)
+        db = inbox_db()
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            row = find_submission(receipt)
+            if row["status"] == decision or (decision == "approved" and row["status"] == "published"):
+                return redirect(url_for("detail", receipt=row["id"]), code=303)
+            if row["status"] != "pending":
+                return submission_page(row, "这篇稿件已经审核，请查看当前状态。"), 409
+            if decision == "approved" and not row["structured"]:
+                return submission_page(row, "此稿需整理成结构化稿件后重新提交。"), 409
+            db.execute(
+                "INSERT INTO submission_reviews (receipt, status, reviewed, reason) VALUES (?, ?, ?, ?)",
+                (row["id"], decision, int(time.time()), reason),
+            )
+        return redirect(url_for("detail", receipt=row["id"]), code=303)
 
     def summary(row):
-        return {
+        result = {
             "receipt": public_receipt(row["id"]),
             "received_at": datetime.fromtimestamp(row["received"], BEIJING).isoformat(),
             "title": row["title"],
             "author": row["author"],
+            "status": row["status"],
         }
+        if row["reviewed"] is not None:
+            result["reviewed_at"] = datetime.fromtimestamp(row["reviewed"], BEIJING).isoformat()
+        if row["status"] == "published":
+            result["published_at"] = datetime.fromtimestamp(row["published"], BEIJING).isoformat()
+            result["published_url"] = published_url(row["id"])
+        return result
 
     @app.get("/admin/api/session")
     def api_session():
@@ -360,11 +422,54 @@ def create_app():
         result = summary(row)
         if row["email"]:
             result["email"] = row["email"]
+        if row["reason"]:
+            result["review_reason"] = row["reason"]
         if row["structured"]:
             result["article"] = json.loads(row["body"])
         else:
             result["body"] = row["body"]
         return jsonify(result)
+
+    @app.get("/admin/api/publications")
+    def publications():
+        if not authenticated():
+            abort(401)
+        after = request.args.get("after", "")
+        if after and not RECEIPT.fullmatch(after):
+            abort(400)
+        rows = inbox_db().execute(
+            """SELECT submissions.id, author, body, reviewed FROM submission_reviews
+               JOIN submissions ON submissions.id = submission_reviews.receipt
+               WHERE status = 'approved' AND receipt > ? ORDER BY receipt LIMIT ?""",
+            (after, PUBLICATION_PAGE + 1),
+        ).fetchall()
+        batch = rows[:PUBLICATION_PAGE]
+        return jsonify(
+            submissions=[
+                {
+                    "receipt": public_receipt(row["id"]), "author": row["author"], "article": json.loads(row["body"]),
+                    "reviewed_at": datetime.fromtimestamp(row["reviewed"], BEIJING).isoformat(),
+                }
+                for row in batch
+            ],
+            next=batch[-1]["id"] if len(rows) > PUBLICATION_PAGE else None,
+        )
+
+    @app.post("/admin/api/publications/<receipt>/complete")
+    def complete_publication(receipt):
+        if not authenticated():
+            abort(401)
+        check_csrf()
+        db = inbox_db()
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            row = find_submission(receipt)
+            if row["status"] == "approved":
+                db.execute("UPDATE submission_reviews SET status = 'published', published = ? WHERE receipt = ?",
+                           (int(time.time()), row["id"]))
+            elif row["status"] != "published":
+                abort(409)
+        return jsonify(status="published", published_url=published_url(row["id"]))
 
     return app
 

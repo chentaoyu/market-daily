@@ -11,6 +11,10 @@
     <dt>收到时间</dt><dd>{{ row['received']|beijing_time }}（北京时间）</dd>
     <dt>投稿编号</dt><dd class="receipt">{{ receipt }}</dd>
     {% if article %}<dt>资料截止</dt><dd>{{ article.date }} {{ article.session }}（北京时间）</dd>{% endif %}
+    <dt>审核状态</dt><dd><strong>{{ status_labels[row['status']] }}</strong></dd>
+    {% if row['reviewed'] %}<dt>审核时间</dt><dd>{{ row['reviewed']|beijing_time }}（北京时间）</dd>{% endif %}
+    {% if row['reason'] %}<dt>拒绝原因</dt><dd>{{ row['reason'] }}</dd>{% endif %}
+    {% if published_url %}<dt>公开文章</dt><dd><a href="{{ published_url }}">查看已上架文章</a></dd>{% endif %}
   </dl>
   {% if article %}
   <section class="article-content">
@@ -34,6 +38,26 @@
   </section>
   {% else %}
   <div class="manuscript">{{ row['body'] }}</div>
+  {% endif %}
+  {% if row['status'] == 'pending' or error %}
+  <section class="review-actions" aria-labelledby="review-heading">
+    <h2 id="review-heading">审核</h2>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if row['status'] == 'pending' %}
+    {% if article %}
+    <form action="{{ url_for('review', receipt=row['id']) }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="action" name="decision" value="approved">通过并上架</button>
+    </form>
+    {% endif %}
+    <form action="{{ url_for('review', receipt=row['id']) }}" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="review-reason">拒绝原因 <span class="muted">（选填）</span></label>
+      <textarea id="review-reason" name="reason" rows="2" maxlength="600"></textarea>
+      <button type="submit" name="decision" value="rejected">拒绝</button>
+    </form>
+    {% endif %}
+  </section>
   {% endif %}
 </article>
 {% endblock %}
